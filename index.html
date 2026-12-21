@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ledger" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>London Ledger</title>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #F2F2F7;
+      --text: #1C1C1E;
+      --text-2: #6E6E73;
+      --text-3: #8E8E93;
+      --hairline: rgba(0, 0, 0, 0.06);
+      --accent: #1C1C1E;
+      --blue: #007AFF;
+      --green: #34C759;
+      --red: #FF3B30;
+      --amber: #FF9500;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      user-select: none;
+    }
+    input, select, button { font-family: inherit; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* App Shell */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(var(--safe-top) + 8px);
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    /* Top Global Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 18px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(245, 245, 247, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .scope-switch {
+      display: inline-flex;
+      background: rgba(118, 118, 128, 0.12);
+      padding: 3px;
+      border-radius: 999px;
+    }
+    .scope-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .scope-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+    }
+    .dot.pending { background: var(--amber); }
+    .dot.offline { background: var(--text-3); }
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    /* Views */
+    .view { display: none; padding: 0 18px; flex: 1; }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ================= TAB 1: ADD ================= */
+    .tx-type-bar {
+      display: flex;
+      justify-content: center;
+      margin: 2px 0 14px;
+    }
+    .seg {
+      display: inline-flex;
+      background: rgba(118,118,128,0.12);
+      padding: 3px;
+      border-radius: 999px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .amount-stage {
+      text-align: center;
+      padding: 10px 0 12px;
+    }
+    .amount-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+    }
+    .currency-toggle {
+      border: none;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: transform .1s;
+    }
+    .currency-toggle:active { transform: scale(0.95); }
+    .amount-display {
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.05;
+    }
+    .rate-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .rate-bar.show { display: flex; }
+    .rate-input {
+      width: 72px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      text-align: center;
+      color: var(--text);
+    }
+    .note-wrap {
+      margin: 8px auto 12px;
+      max-width: 260px;
+    }
+    .note-input {
+      width: 100%;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--text);
+      outline: none;
+    }
+    .note-input::placeholder { color: var(--text-3); }
+
+    /* Shared Split Inline Panel */
+    .split-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .split-panel.show { display: block; }
+    .split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .split-row:last-child { margin-bottom: 0; }
+    .split-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .chip {
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #FFF;
+      border-color: var(--accent);
+    }
+    .custom-split-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+    }
+    .custom-split-bar.show { display: flex; }
+    .custom-split-bar input[type=range] { flex: 1; accent-color: var(--accent); }
+
+    /* Meta Pills Row (Date, Category, Wallet) */
+    .meta-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .meta-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta-pill input[type="date"] {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      width: 100%;
+      text-align: center;
+      outline: none;
+    }
+
+    /* Apple Minimal Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: auto;
+      padding-bottom: 8px;
+    }
+    .key {
+      height: 54px;
+      border-radius: 16px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s, background 0.1s;
+    }
+    .key:active { transform: scale(0.96); background: var(--surface-2); }
+    .key.submit {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .key.submit:active { opacity: 0.85; }
+
+    /* ================= TAB 2: INSIGHTS & BUDGETS ================= */
+    .period-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .page-h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+
+    /* Forecast / Savings Calculator Card */
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .kpi-box {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+    .kpi-val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi-val.pos { color: var(--green); }
+    .kpi-val.neg { color: var(--red); }
+
+    .income-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .income-inline label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .inline-num-input {
+      width: 108px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text);
+      outline: none;
+    }
+
+    /* Gauge & Charts */
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 0 6px;
+    }
+    .chart-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 2px;
+      border-radius: 999px;
+    }
+    .chart-toggle button {
+      border: none; background: transparent;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; color: var(--text-2); cursor: pointer;
+    }
+    .chart-toggle button.active {
+      background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .legend-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .legend-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 500; }
+    .legend-pct { color: var(--text-2); font-weight: 600; }
+
+    /* Category Budget Cards */
+    .cat-budget-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cat-budget-card {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cb-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .cb-spent { font-size: 12px; color: var(--text-2); }
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.warn { background: var(--amber); }
+    .progress-fill.over { background: var(--red); }
+    .cb-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .cb-edit-row span { font-size: 11px; color: var(--text-3); }
+    .cb-input {
+      width: 66px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--text);
+    }
+
+    /* Debt Banner */
+    .debt-banner {
+      background: linear-gradient(135deg, #1C1C1E 0%, #2C2C2E 100%);
+      color: #FFF;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .debt-banner.show { display: block; }
+    .debt-sub { font-size: 12px; color: rgba(255,255,255,0.68); margin-bottom: 6px; }
+    .debt-main { font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .settle-btn {
+      border: none;
+      background: rgba(255,255,255,0.16);
+      color: #FFF;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Transactions List */
+    .tx-date-head {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 0 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--hairline);
+      gap: 10px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tx-ico {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .tx-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amt { font-size: 14px; font-weight: 700; }
+    .tx-del {
+      border: none; background: transparent; color: var(--text-3);
+      font-size: 11px; cursor: pointer; padding: 2px 0 0;
+    }
+
+    /* ================= TAB 3: WALLET ================= */
+    .net-hero {
+      text-align: center;
+      padding: 14px 0 18px;
+    }
+    .net-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .net-val-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .net-val { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; }
+    .wallet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .wallet-row:last-child { border-bottom: none; }
+    .wallet-left { display: flex; align-items: center; gap: 12px; }
+    .wallet-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--bg); display: flex; align-items: center; justify-content: center;
+      font-size: 19px;
+    }
+    .wallet-name { font-size: 15px; font-weight: 600; }
+    .wallet-sub { font-size: 12px; color: var(--text-2); }
+    .wallet-bal { font-size: 15px; font-weight: 700; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Bottom Floating Glass Tab Bar (3 Main Tabs) */
+    .tabbar-wrap {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 0 22px calc(12px + var(--safe-bottom));
+      pointer-events: none;
+      z-index: 30;
+    }
+    .tabbar {
+      max-width: 436px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 28px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.09);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px;
+      pointer-events: auto;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 22px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* Bottom Sheets / Modals */
+    .sheet-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.34);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .sheet-backdrop.show { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 26px 26px 0 0;
+      padding: 16px 20px calc(22px + var(--safe-bottom));
+      max-height: 82dvh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(36px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 36px; height: 4px; border-radius: 99px;
+      background: rgba(0,0,0,0.15); margin: 0 auto 14px;
+    }
+    .sheet-title { font-size: 17px; font-weight: 700; margin: 0 0 14px; text-align: center; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .cat-tile {
+      background: var(--bg);
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      cursor: pointer;
+      font-size: 12px; font-weight: 600; color: var(--text);
+    }
+    .cat-tile.selected { border-color: var(--accent); background: #FFF; }
+    .cat-tile .em { font-size: 24px; }
+    .cat-tile.add-new {
+      border: 1.5px dashed rgba(0,0,0,0.2);
+      background: transparent;
+      color: var(--text-2);
+    }
+
+    .form-field { margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
+    .form-field input, .form-field select {
+      width: 100%;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .emoji-picker {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 6px;
+    }
+    .emoji-opt {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--hairline); background: var(--bg);
+      font-size: 20px; cursor: pointer;
+    }
+    .emoji-opt.active { border-color: var(--accent); background: #FFF; }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 56px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Global Bar -->
+    <header class="topbar">
+      <div class="scope-switch">
+        <button class="scope-btn active" id="scopePersonal" onclick="setScope('personal')">個人 Personal</button>
+        <button class="scope-btn" id="scopeShared" onclick="setScope('shared')">共用 Shared</button>
+      </div>
+      <div class="top-actions">
+        <button class="sync-pill" onclick="flushQueue(true)" title="同步狀態">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">已同步</span>
+        </button>
+        <button class="icon-btn" onclick="openModal('settingsModal')" aria-label="設定">⚙️</button>
+      </div>
+    </header>
+
+    <!-- ================= TAB 1: ADD ================= -->
+    <main class="view active" id="view-add">
+      <div class="tx-type-bar">
+        <div class="seg">
+          <button class="active" id="txTypeExp" onclick="setTxType('支出')">支出</button>
+          <button id="txTypeInc" onclick="setTxType('收入')">收入</button>
+          <button id="txTypeTrf" onclick="setTxType('轉帳')">轉帳</button>
+        </div>
+      </div>
+
+      <div class="amount-stage">
+        <div class="amount-row">
+          <button class="currency-toggle" id="currencyBtn" onclick="toggleCurrency()">£ GBP</button>
+          <div class="amount-display num" id="amountDisplay">0</div>
+        </div>
+        <div class="rate-bar" id="rateBar">
+          <span>1 TWD =</span>
+          <input type="number" step="0.0001" class="rate-input num" id="rateInput" value="0.0245" onchange="saveRate()" />
+          <span>GBP</span>
+          <span id="gbpPreview" class="num">(≈ £0.00)</span>
+        </div>
+        <div class="note-wrap">
+          <input type="text" class="note-input" id="noteInput" placeholder="輸入項目名稱或備註（選填）" />
+        </div>
+      </div>
+
+      <!-- Shared Mode Split Panel -->
+      <div class="split-panel" id="sharedSplitPanel">
+        <div class="split-row">
+          <span class="split-label">誰先墊付 Paid by</span>
+          <div class="chip-group" id="paidByGroup">
+            <button class="chip active" onclick="setPaidBy('翔崽子')">🐰 翔崽子</button>
+            <button class="chip" onclick="setPaidBy('阿綾')">🐶 阿綾</button>
+            <button class="chip" onclick="setPaidBy('共同帳戶')">🏦 共同帳戶</button>
+          </div>
+        </div>
+        <div class="split-row" id="splitRatioRow">
+          <span class="split-label">分帳比例 Split</span>
+          <div class="chip-group" id="splitPresetGroup">
+            <button class="chip active" onclick="setSplitPreset(50)">50 / 50</button>
+            <button class="chip" onclick="setSplitPreset(100)">翔 100%</button>
+            <button class="chip" onclick="setSplitPreset(0)">綾 100%</button>
+            <button class="chip" onclick="toggleCustomSplit()">自訂</button>
+          </div>
+        </div>
+        <div class="custom-split-bar" id="customSplitBar">
+          <span class="num" id="jamesPctLbl">翔 50%</span>
+          <input type="range" min="0" max="100" step="5" value="50" id="splitSlider" oninput="onSplitSlide(this.value)" />
+          <span class="num" id="weiPctLbl">綾 50%</span>
+        </div>
+      </div>
+
+      <!-- Date / Category / Wallet Pills -->
+      <div class="meta-pills">
+        <div class="meta-pill">
+          <input type="date" id="dateInput" />
+        </div>
+        <button class="meta-pill" id="catPickerBtn" onclick="openCategoryPicker()">🛒 超市食材</button>
+        <button class="meta-pill" id="walletPickerBtn" onclick="openWalletPicker()">🏦 英國銀行</button>
+      </div>
+
+      <!-- Custom Numeric Keypad -->
+      <div class="keypad">
+        <button class="key" onclick="keyPress('1')">1</button>
+        <button class="key" onclick="keyPress('2')">2</button>
+        <button class="key" onclick="keyPress('3')">3</button>
+        <button class="key" onclick="keyPress('4')">4</button>
+        <button class="key" onclick="keyPress('5')">5</button>
+        <button class="key" onclick="keyPress('6')">6</button>
+        <button class="key" onclick="keyPress('7')">7</button>
+        <button class="key" onclick="keyPress('8')">8</button>
+        <button class="key" onclick="keyPress('9')">9</button>
+        <button class="key" onclick="keyPress('.')">.</button>
+        <button class="key" onclick="keyPress('0')">0</button>
+        <button class="key" onclick="keyPress('BS')">⌫</button>
+        <button class="key" style="grid-column: span 1; font-size:15px; color:var(--text-2);" onclick="keyPress('C')">清除</button>
+        <button class="key submit" style="grid-column: span 2;" onclick="submitTx()">✓ 記一筆</button>
+      </div>
+    </main>
+
+    <!-- ================= TAB 2: INSIGHTS & BUDGETS ================= -->
+    <main class="view" id="view-stats">
+      <div class="period-header">
+        <h1 class="page-h1" id="statsTitle">統計與預算</h1>
+        <div class="seg">
+          <button class="active" id="perWeek" onclick="setPeriod('week')">每週</button>
+          <button id="perMonth" onclick="setPeriod('month')">每月</button>
+          <button id="perYear" onclick="setPeriod('year')">每年</button>
+        </div>
+      </div>
+
+      <!-- Shared Settlement Banner -->
+      <div class="debt-banner" id="debtBanner">
+        <div class="debt-sub" id="debtNetSummary">Net Balances</div>
+        <div class="debt-main">
+          <span id="debtRelationText">目前已結清 £0.00</span>
+          <button class="settle-btn" onclick="quickSettle()">一鍵結清</button>
+        </div>
+      </div>
+
+      <!-- Live Monthly Financial Forecast Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>每月財務試算（隨下方預算即時更新）</span>
+          <span class="num" id="periodSpentTag" style="color:var(--text);">本期 £0.00</span>
+        </div>
+        <div class="income-inline">
+          <label for="monthlyIncomeInput">稅後月收入 / 共同基準 (GBP)</label>
+          <input type="number" step="10" class="inline-num-input num" id="monthlyIncomeInput" onchange="onIncomeChange(this.value)" />
+        </div>
+        <div class="forecast-grid">
+          <div class="kpi-box">
+            <div class="kpi-label" id="surplusLabel">每月預估結餘</div>
+            <div class="kpi-val num pos" id="kpiSurplus">£0.00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">每月預估儲蓄率</div>
+            <div class="kpi-val num" id="kpiSavingsRate">0.0%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">每月預估儲蓄金額</div>
+            <div class="kpi-val num" id="kpiSavingsAmt">£0.00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">本期日均支出 (£/day)</div>
+            <div class="kpi-val num" id="kpiDailyAvg">£0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Infographic Charts Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>支出可視化 Infographic</span>
+          <div class="chart-toggle">
+            <button class="active" id="chartDonutBtn" onclick="setChartMode('donut')">圓餅圖</button>
+            <button id="chartBarBtn" onclick="setChartMode('bar')">長條趨勢</button>
+          </div>
+        </div>
+        <div class="gauge-wrap" id="gaugeWrap"></div>
+        <div id="chartContainer" style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- Category-by-Category Budget Cards -->
+      <div class="card">
+        <div class="card-title">
+          <span id="catBudgetHeader">分類預算設定（可手動輸入金額）</span>
+          <button onclick="saveAllBudgetsToCloud()" style="border:none; background:var(--accent); color:#FFF; border-radius:999px; padding:5px 11px; font-size:11px; font-weight:600; cursor:pointer;">同步預算</button>
+        </div>
+        <div class="cat-budget-grid" id="catBudgetGrid"></div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="card-title">
+          <span>本期交易明細</span>
+          <span id="txCountBadge" style="font-size:12px;">0 筆</span>
+        </div>
+        <div id="txList"></div>
+      </div>
+    </main>
+
+    <!-- ================= TAB 3: WALLET ================= -->
+    <main class="view" id="view-wallet">
+      <div class="net-hero">
+        <div class="net-label">總淨資產 Net Assets (GBP 折算)</div>
+        <div class="net-val-row">
+          <div class="net-val num" id="netAssetsVal">£0.00</div>
+          <button class="icon-btn" onclick="togglePrivacy()" id="privacyBtn" title="隱藏金額">👁️</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="forecast-grid" style="margin-top:0;">
+          <div class="kpi-box">
+            <div class="kpi-label">可用資金 Disposable</div>
+            <div class="kpi-val num pos" id="walletDisposable">£0.00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">當期卡費 Credit Debt</div>
+            <div class="kpi-val num neg" id="walletDebt">£0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>銀行與現金 Cash & Bank</span></div>
+        <div id="bankList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>信用卡 Credit Cards</span></div>
+        <div id="creditList"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <button class="btn-secondary" onclick="jumpToTransfer()">⇄ 轉帳 / 繳卡費</button>
+        <button class="btn-primary" onclick="openModal('addWalletModal')">＋ 新增帳戶</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Frosted Glass Bottom Tab Bar -->
+  <div class="tabbar-wrap">
+    <nav class="tabbar">
+      <button class="tab-btn active" id="tab-add" onclick="switchTab('add')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        <span>記帳 Add</span>
+      </button>
+      <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
+        <span>統計 Insights</span>
+      </button>
+      <button class="tab-btn" id="tab-wallet" onclick="switchTab('wallet')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
+        <span>錢包 Wallet</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Category Picker Modal -->
+  <div class="sheet-backdrop" id="catModal" onclick="backdropClose(event,'catModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">選擇分類</h3>
+      <div class="cat-grid" id="catPickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- Add New Category Modal -->
+  <div class="sheet-backdrop" id="addCatModal" onclick="backdropClose(event,'addCatModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">新增自訂分類（同步至試算表）</h3>
+      <div class="form-field">
+        <label>分類名稱</label>
+        <input type="text" id="newCatName" placeholder="例如：健身房、旅行、寵物" />
+      </div>
+      <div class="form-field">
+        <label>選擇或輸入 Emoji</label>
+        <input type="text" id="newCatEmoji" value="✨" />
+        <div class="emoji-picker" id="emojiSuggestions"></div>
+      </div>
+      <div class="form-field">
+        <label>支出類型</label>
+        <select id="newCatType">
+          <option value="變動支出">變動支出</option>
+          <option value="固定支出">固定支出</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>每月預算 (GBP)</label>
+          <input type="number" id="newCatMonthly" placeholder="40" value="40" />
+        </div>
+        <div class="form-field">
+          <label>每週預算 (GBP)</label>
+          <input type="number" id="newCatWeekly" placeholder="10" value="10" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="confirmAddCategory()">儲存並同步分類</button>
+    </div>
+  </div>
+
+  <!-- Wallet Picker Modal -->
+  <div class="sheet-backdrop" id="walletPickerModal" onclick="backdropClose(event,'walletPickerModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="walletPickerTitle">選擇付款錢包</h3>
+      <div id="walletPickerList"></div>
+    </div>
+  </div>
+
+  <!-- Add Wallet Modal -->
+  <div class="sheet-backdrop" id="addWalletModal" onclick="backdropClose(event,'addWalletModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">新增銀行帳戶 / 信用卡 / 現金</h3>
+      <div class="form-field">
+        <label>帳戶名稱</label>
+        <input type="text" id="newWalletName" placeholder="例如：Monzo、Revolut、台幣現金" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>帳戶類型</label>
+          <select id="newWalletType">
+            <option value="銀行/現金">銀行/現金</option>
+            <option value="信用卡">信用卡</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>幣別</label>
+          <select id="newWalletCurr">
+            <option value="GBP">GBP (£)</option>
+            <option value="TWD">TWD (NT$)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>初始餘額 / 目前卡費</label>
+        <input type="number" id="newWalletBal" value="0" />
+      </div>
+      <button class="btn-primary" onclick="confirmAddWallet()">新增帳戶並同步</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="sheet-backdrop" id="settingsModal" onclick="backdropClose(event,'settingsModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">系統與同步設定</h3>
+      <div class="form-field">
+        <label>Google Apps Script Web App 網址</label>
+        <input type="url" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="form-field">
+        <label>專屬 API Token（須與 Code.gs 一致）</label>
+        <input type="password" id="cfgToken" placeholder="london2027_secret" />
+      </div>
+      <div class="form-field">
+        <label>共用帳本運作模式（可隨時切換，不寫死）</label>
+        <select id="cfgSharedMode">
+          <option value="拆帳代墊">拆帳代墊（標記誰先墊付＋分帳比例）</option>
+          <option value="共同帳戶">共同帳戶／共同基金（純記共同花費與預算）</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>預設 TWD → GBP 匯率（1 TWD 折合英鎊）</label>
+        <input type="number" step="0.0001" id="cfgRate" value="0.0245" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button class="btn-secondary" onclick="pullFromCloud()">從試算表拉取最新</button>
+        <button class="btn-primary" onclick="saveSettings()">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ================= 預設資料結構 =================
+    const PALETTE = ['#1C1C1E','#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FF2D55','#8E8E93','#30B0C7'];
+    const EMOJI_LIST = ['✈️','🏋️','🐶','🎁','🩺','📚','🧴','🧺','🍷','🎮','🎧','💡'];
+
+    const DEFAULT_STATE = {
+      scope: 'personal', // 'personal' | 'shared'
+      tab: 'add',
+      period: 'month',   // 'week' | 'month' | 'year'
+      chartMode: 'donut',
+      hideBalance: false,
+      settings: {
+        apiUrl: '',
+        token: 'london2027_secret',
+        sharedMode: '拆帳代墊', // '拆帳代墊' | '共同帳戶'
+        twdToGbp: 0.0245,
+        personalIncome: 2093.3,
+        sharedIncome: 3000
+      },
+      personal: {
+        categories: [
+          { name: '房租', emoji: '🏠', expenseType: '固定支出', monthlyBudget: 1250, weeklyBudget: 0 },
+          { name: '手機門號方案', emoji: '📱', expenseType: '固定支出', monthlyBudget: 15, weeklyBudget: 0 },
+          { name: '超市食材採買', emoji: '🛒', expenseType: '變動支出', monthlyBudget: 220, weeklyBudget: 55 },
+          { name: '外食', emoji: '🍽️', expenseType: '變動支出', monthlyBudget: 25, weeklyBudget: 6.25 },
+          { name: '飲料', emoji: '☕', expenseType: '變動支出', monthlyBudget: 15, weeklyBudget: 3.75 },
+          { name: '交通', emoji: '🚇', expenseType: '變動支出', monthlyBudget: 25, weeklyBudget: 6.25 },
+          { name: '居家', emoji: '🛋️', expenseType: '變動支出', monthlyBudget: 25, weeklyBudget: 6.25 },
+          { name: '社交與娛樂', emoji: '🎬', expenseType: '變動支出', monthlyBudget: 30, weeklyBudget: 7.5 },
+          { name: '其他雜支', emoji: '📦', expenseType: '變動支出', monthlyBudget: 15, weeklyBudget: 5 }
+        ],
+        wallets: [
+          { name: '英國銀行帳戶', type: '銀行/現金', currency: 'GBP', initialBalance: 4500 },
+          { name: '現金 (GBP)', type: '銀行/現金', currency: 'GBP', initialBalance: 100 },
+          { name: '永豐大戶', type: '銀行/現金', currency: 'TWD', initialBalance: 0 },
+          { name: 'CUBE 信用卡', type: '信用卡', currency: 'TWD', initialBalance: 0 },
+          { name: '匯豐旅人卡', type: '信用卡', currency: 'TWD', initialBalance: 0 }
+        ],
+        transactions: [
+          { id: 'TX-DEMO-001', date: todayStr(), txType: '支出', expenseType: '固定支出', category: '房租', title: 'Hoxton St 短租房租', currency: 'GBP', amount: 1250, rate: 1, gbpAmount: 1250, wallet: '英國銀行帳戶', nature: '實際支出', note: '範例資料' },
+          { id: 'TX-DEMO-002', date: todayStr(), txType: '支出', expenseType: '變動支出', category: '超市食材採買', title: 'Tesco 食材採買', currency: 'GBP', amount: 48.5, rate: 1, gbpAmount: 48.5, wallet: '英國銀行帳戶', nature: '實際支出', note: '範例資料' }
+        ]
+      },
+      shared: {
+        categories: [
+          { name: '房租', emoji: '🏠', expenseType: '固定支出', monthlyBudget: 1500, weeklyBudget: 0 },
+          { name: '手機門號方案', emoji: '📱', expenseType: '固定支出', monthlyBudget: 30, weeklyBudget: 0 },
+          { name: '超市食材採買', emoji: '🛒', expenseType: '變動支出', monthlyBudget: 360, weeklyBudget: 90 },
+          { name: '外食', emoji: '🍽️', expenseType: '變動支出', monthlyBudget: 120, weeklyBudget: 30 },
+          { name: '飲料', emoji: '☕', expenseType: '變動支出', monthlyBudget: 40, weeklyBudget: 10 },
+          { name: '交通', emoji: '🚇', expenseType: '變動支出', monthlyBudget: 60, weeklyBudget: 15 },
+          { name: '居家', emoji: '🛋️', expenseType: '變動支出', monthlyBudget: 80, weeklyBudget: 20 },
+          { name: '社交與娛樂', emoji: '🎬', expenseType: '變動支出', monthlyBudget: 100, weeklyBudget: 25 },
+          { name: '其他雜支', emoji: '📦', expenseType: '變動支出', monthlyBudget: 60, weeklyBudget: 15 }
+        ],
+        transactions: [
+          { id: 'STX-DEMO-001', date: todayStr(), txType: '支出', expenseType: '固定支出', category: '房租', title: '3月共享房租', currency: 'GBP', amount: 1500, rate: 1, gbpAmount: 1500, paidBy: '翔崽子', splitMode: '拆帳代墊', jamesRatio: 50, weiRatio: 50, jamesOwe: 750, weiOwe: 750, wallet: '英國銀行帳戶', nature: '實際支出', note: '範例資料' },
+          { id: 'STX-DEMO-002', date: todayStr(), txType: '支出', expenseType: '變動支出', category: '超市食材採買', title: 'Waitrose 採買', currency: 'GBP', amount: 68, rate: 1, gbpAmount: 68, paidBy: '阿綾', splitMode: '拆帳代墊', jamesRatio: 50, weiRatio: 50, jamesOwe: 34, weiOwe: 34, wallet: '對方墊付', nature: '實際支出', note: '範例資料' }
+        ]
+      },
+      queue: [] // 離線待補傳佇列
+    };
+
+    function todayStr() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    let state = loadState();
+    let draft = {
+      txType: '支出',
+      amountStr: '0',
+      currency: 'GBP',
+      category: '超市食材採買',
+      wallet: '英國銀行帳戶',
+      toWallet: 'CUBE 信用卡',
+      paidBy: '翔崽子',
+      jamesRatio: 50,
+      weiRatio: 50
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('london_ledger_v1');
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+    function saveState() {
+      localStorage.setItem('london_ledger_v1', JSON.stringify(state));
+      updateSyncUI();
+    }
+
+    // ================= 初始化 =================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('dateInput').value = todayStr();
+      document.getElementById('rateInput').value = state.settings.twdToGbp;
+      renderEmojiSuggestions();
+      renderAll();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      window.addEventListener('online', () => {
+        showToast('網路已恢復，自動補傳離線紀錄中…');
+        flushQueue(false);
+      });
+      window.addEventListener('offline', updateSyncUI);
+      if (navigator.onLine && state.queue.length > 0) flushQueue(false);
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function openModal(id) {
+      if (id === 'settingsModal') {
+        document.getElementById('cfgApiUrl').value = state.settings.apiUrl || '';
+        document.getElementById('cfgToken').value = state.settings.token || '';
+        document.getElementById('cfgSharedMode').value = state.settings.sharedMode || '拆帳代墊';
+        document.getElementById('cfgRate').value = state.settings.twdToGbp || 0.0245;
+      }
+      document.getElementById(id).classList.add('show');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // ================= 全域切換 =================
+    function setScope(scope) {
+      state.scope = scope;
+      document.getElementById('scopePersonal').classList.toggle('active', scope === 'personal');
+      document.getElementById('scopeShared').classList.toggle('active', scope === 'shared');
+      const cats = getActiveData().categories;
+      if (!cats.some(c => c.name === draft.category) && cats.length) {
+        draft.category = cats[0].name;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      ['add', 'stats', 'wallet'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('active', t === tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      renderAll();
+    }
+
+    function getActiveData() {
+      return state.scope === 'shared' ? state.shared : state.personal;
+    }
+
+    function renderAll() {
+      renderAddView();
+      renderStatsView();
+      renderWalletView();
+      updateSyncUI();
+    }
+
+    // ================= TAB 1: ADD 邏輯 =================
+    function setTxType(type) {
+      draft.txType = type;
+      document.getElementById('txTypeExp').classList.toggle('active', type === '支出');
+      document.getElementById('txTypeInc').classList.toggle('active', type === '收入');
+      document.getElementById('txTypeTrf').classList.toggle('active', type === '轉帳');
+      renderAddView();
+    }
+
+    function toggleCurrency() {
+      draft.currency = draft.currency === 'GBP' ? 'TWD' : 'GBP';
+      renderAddView();
+    }
+
+    function saveRate() {
+      const v = parseFloat(document.getElementById('rateInput').value);
+      if (v > 0) {
+        state.settings.twdToGbp = v;
+        saveState();
+        renderAddView();
+      }
+    }
+
+    function setPaidBy(who) {
+      draft.paidBy = who;
+      if (who === '阿綾') draft.wallet = '對方墊付';
+      else if (who === '共同帳戶') draft.wallet = '共同帳戶';
+      else if (draft.wallet === '對方墊付' || draft.wallet === '共同帳戶') {
+        draft.wallet = state.personal.wallets[0]?.name || '英國銀行帳戶';
+      }
+      renderAddView();
+    }
+
+    function setSplitPreset(jamesPct) {
+      draft.jamesRatio = jamesPct;
+      draft.weiRatio = 100 - jamesPct;
+      document.getElementById('splitSlider').value = jamesPct;
+      document.getElementById('customSplitBar').classList.remove('show');
+      renderAddView();
+    }
+
+    function toggleCustomSplit() {
+      document.getElementById('customSplitBar').classList.toggle('show');
+    }
+
+    function onSplitSlide(val) {
+      draft.jamesRatio = Number(val);
+      draft.weiRatio = 100 - Number(val);
+      document.getElementById('jamesPctLbl').textContent = `翔 ${draft.jamesRatio}%`;
+      document.getElementById('weiPctLbl').textContent = `綾 ${draft.weiRatio}%`;
+    }
+
+    function keyPress(k) {
+      if (k === 'C') { draft.amountStr = '0'; }
+      else if (k === 'BS') {
+        draft.amountStr = draft.amountStr.length > 1 ? draft.amountStr.slice(0, -1) : '0';
+      } else if (k === '.') {
+        if (!draft.amountStr.includes('.')) draft.amountStr += '.';
+      } else {
+        if (draft.amountStr === '0') draft.amountStr = k;
+        else if (draft.amountStr.length < 10) draft.amountStr += k;
+      }
+      renderAddView();
+    }
+
+    function renderAddView() {
+      document.getElementById('currencyBtn').textContent = draft.currency === 'GBP' ? '£ GBP' : 'NT$ TWD';
+      document.getElementById('amountDisplay').textContent = draft.amountStr;
+      const rateBar = document.getElementById('rateBar');
+      rateBar.classList.toggle('show', draft.currency === 'TWD');
+      if (draft.currency === 'TWD') {
+        const amt = parseFloat(draft.amountStr) || 0;
+        const gbp = amt * (state.settings.twdToGbp || 0.0245);
+        document.getElementById('gbpPreview').textContent = `(≈ £${gbp.toFixed(2)})`;
+      }
+
+      // 共用分帳面板（不寫死：依設定模式顯示）
+      const showSplit = state.scope === 'shared' && draft.txType === '支出';
+      const splitPanel = document.getElementById('sharedSplitPanel');
+      splitPanel.classList.toggle('show', showSplit);
+      if (showSplit) {
+        const isFund = state.settings.sharedMode === '共同帳戶';
+        document.getElementById('splitRatioRow').style.display = isFund ? 'none' : 'flex';
+        if (isFund) draft.paidBy = '共同帳戶';
+        const paidBtns = document.querySelectorAll('#paidByGroup .chip');
+        paidBtns.forEach(b => b.classList.toggle('active', b.textContent.includes(draft.paidBy)));
+        const presetBtns = document.querySelectorAll('#splitPresetGroup .chip');
+        presetBtns[0].classList.toggle('active', draft.jamesRatio === 50);
+        presetBtns[1].classList.toggle('active', draft.jamesRatio === 100);
+        presetBtns[2].classList.toggle('active', draft.jamesRatio === 0);
+        document.getElementById('jamesPctLbl').textContent = `翔 ${draft.jamesRatio}%`;
+        document.getElementById('weiPctLbl').textContent = `綾 ${draft.weiRatio}%`;
+      }
+
+      // Category pill
+      const catBtn = document.getElementById('catPickerBtn');
+      if (draft.txType === '轉帳') {
+        catBtn.textContent = `➔ ${draft.toWallet}`;
+      } else if (draft.txType === '收入') {
+        catBtn.textContent = '💰 薪資/收入';
+      } else {
+        const cat = getActiveData().categories.find(c => c.name === draft.category);
+        catBtn.textContent = cat ? `${cat.emoji} ${cat.name}` : `📌 ${draft.category}`;
+      }
+
+      // Wallet pill
+      const wBtn = document.getElementById('walletPickerBtn');
+      const wObj = state.personal.wallets.find(w => w.name === draft.wallet);
+      const wIcon = wObj ? (wObj.type === '信用卡' ? '💳' : '🏦') : '👛';
+      wBtn.textContent = `${wIcon} ${draft.wallet}`;
+    }
+
+    function openCategoryPicker() {
+      if (draft.txType === '轉帳') {
+        openWalletPicker(true);
+        return;
+      }
+      const grid = document.getElementById('catPickerGrid');
+      const cats = getActiveData().categories;
+      grid.innerHTML = cats.map(c => `
+        <button class="cat-tile ${c.name === draft.category ? 'selected' : ''}" onclick="selectCategory('${c.name.replace(/'/g,"\\'")}')">
+          <span class="em">${c.emoji}</span>
+          <span>${c.name}</span>
+        </button>
+      `).join('') + `
+        <button class="cat-tile add-new" onclick="closeModal('catModal'); openModal('addCatModal')">
+          <span class="em">＋</span>
+          <span>新增分類</span>
+        </button>
+      `;
+      openModal('catModal');
+    }
+
+    function selectCategory(name) {
+      draft.category = name;
+      closeModal('catModal');
+      renderAddView();
+    }
+
+    function renderEmojiSuggestions() {
+      document.getElementById('emojiSuggestions').innerHTML = EMOJI_LIST.map(em => `
+        <button type="button" class="emoji-opt" onclick="document.getElementById('newCatEmoji').value='${em}'">${em}</button>
+      `).join('');
+    }
+
+    function confirmAddCategory() {
+      const name = document.getElementById('newCatName').value.trim();
+      const emoji = document.getElementById('newCatEmoji').value.trim() || '✨';
+      const expenseType = document.getElementById('newCatType').value;
+      const monthlyBudget = parseFloat(document.getElementById('newCatMonthly').value) || 0;
+      const weeklyBudget = parseFloat(document.getElementById('newCatWeekly').value) || 0;
+      if (!name) return showToast('請輸入分類名稱');
+
+      const data = getActiveData();
+      if (data.categories.some(c => c.name === name)) return showToast('此分類已存在');
+      const newCat = { name, emoji, expenseType, monthlyBudget, weeklyBudget };
+      data.categories.push(newCat);
+      draft.category = name;
+
+      enqueueOp({ action: 'add_category', mode: state.scope, data: newCat });
+      document.getElementById('newCatName').value = '';
+      closeModal('addCatModal');
+      saveState();
+      renderAll();
+      showToast(`已新增「${emoji} ${name}」並排入同步`);
+    }
+
+    let pickingTargetWallet = false;
+    function openWalletPicker(isTarget = false) {
+      pickingTargetWallet = isTarget;
+      document.getElementById('walletPickerTitle').textContent = isTarget ? '選擇轉入帳戶 / 信用卡' : '選擇付款 / 存入錢包';
+      const list = document.getElementById('walletPickerList');
+      const extraShared = state.scope === 'shared' ? [
+        { name: '共同帳戶', type: '銀行/現金', currency: 'GBP' },
+        { name: '對方墊付', type: '銀行/現金', currency: 'GBP' }
+      ] : [];
+      const wallets = [...state.personal.wallets, ...extraShared];
+      list.innerHTML = wallets.map(w => `
+        <div class="wallet-row" style="cursor:pointer;" onclick="selectWallet('${w.name.replace(/'/g,"\\'")}')">
+          <div class="wallet-left">
+            <div class="wallet-icon">${w.type === '信用卡' ? '💳' : '🏦'}</div>
+            <div>
+              <div class="wallet-name">${w.name}</div>
+              <div class="wallet-sub">${w.type} · ${w.currency}</div>
+            </div>
+          </div>
+          <span style="color:var(--blue); font-size:13px; font-weight:600;">${(isTarget ? draft.toWallet : draft.wallet) === w.name ? '已選' : ''}</span>
+        </div>
+      `).join('');
+      openModal('walletPickerModal');
+    }
+
+    function selectWallet(name) {
+      if (pickingTargetWallet) draft.toWallet = name;
+      else draft.wallet = name;
+      closeModal('walletPickerModal');
+      renderAddView();
+    }
+
+    function submitTx() {
+      const amount = parseFloat(draft.amountStr);
+      if (!amount || amount <= 0) return showToast('請輸入大於 0 的金額');
+
+      const date = document.getElementById('dateInput').value || todayStr();
+      const note = document.getElementById('noteInput').value.trim();
+      const rate = draft.currency === 'GBP' ? 1 : (state.settings.twdToGbp || 0.0245);
+      const gbpAmount = Math.round(amount * rate * 100) / 100;
+      const catObj = getActiveData().categories.find(c => c.name === draft.category);
+      const txId = (state.scope === 'shared' ? 'STX-' : 'TX-') + Date.now() + '-' + Math.floor(Math.random()*900+100);
+
+      const tx = {
+        id: txId,
+        date,
+        txType: draft.txType,
+        expenseType: draft.txType === '支出' ? (catObj ? catObj.expenseType : '變動支出') : '非支出',
+        category: draft.txType === '轉帳' ? '帳戶轉帳' : (draft.txType === '收入' ? '收入入帳' : draft.category),
+        title: note || (draft.txType === '轉帳' ? `${draft.wallet} ➔ ${draft.toWallet}` : (draft.txType === '收入' ? '收入入帳' : draft.category)),
+        currency: draft.currency,
+        amount,
+        rate,
+        gbpAmount,
+        wallet: draft.wallet,
+        toWallet: draft.txType === '轉帳' ? draft.toWallet : '',
+        nature: draft.txType === '轉帳' ? '轉帳(不計入)' : '實際支出',
+        note
+      };
+
+      if (state.scope === 'shared') {
+        const splitMode = state.settings.sharedMode;
+        tx.paidBy = splitMode === '共同帳戶' ? '共同帳戶' : draft.paidBy;
+        tx.splitMode = splitMode;
+        tx.jamesRatio = splitMode === '拆帳代墊' ? draft.jamesRatio : 0;
+        tx.weiRatio = splitMode === '拆帳代墊' ? draft.weiRatio : 0;
+        tx.jamesOwe = splitMode === '拆帳代墊' ? Math.round(gbpAmount * (draft.jamesRatio / 100) * 100) / 100 : 0;
+        tx.weiOwe = splitMode === '拆帳代墊' ? Math.round(gbpAmount * (draft.weiRatio / 100) * 100) / 100 : 0;
+      }
+
+      getActiveData().transactions.unshift(tx);
+      enqueueOp({ action: 'add_tx', mode: state.scope, data: tx });
+
+      draft.amountStr = '0';
+      document.getElementById('noteInput').value = '';
+      saveState();
+      renderAll();
+      showToast(`已記錄 £${gbpAmount.toFixed(2)}${navigator.onLine ? '' : '（離線暫存）'}`);
+    }
+
+    // ================= TAB 2: STATS & BUDGETS =================
+    function setPeriod(p) {
+      state.period = p;
+      ['week', 'month', 'year'].forEach(k => {
+        document.getElementById('per' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === p);
+      });
+      renderStatsView();
+    }
+
+    function setChartMode(m) {
+      state.chartMode = m;
+      document.getElementById('chartDonutBtn').classList.toggle('active', m === 'donut');
+      document.getElementById('chartBarBtn').classList.toggle('active', m === 'bar');
+      renderStatsView();
+    }
+
+    function onIncomeChange(val) {
+      const n = parseFloat(val) || 0;
+      if (state.scope === 'shared') state.settings.sharedIncome = n;
+      else state.settings.personalIncome = n;
+      saveState();
+      renderStatsView();
+    }
+
+    function filterPeriodTxs(txs) {
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      if (state.period === 'year') {
+        const yr = today.slice(0, 4);
+        return { list: txs.filter(t => t.date.startsWith(yr)), days: 365 };
+      }
+      if (state.period === 'month') {
+        const ym = today.slice(0, 7);
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        return { list: txs.filter(t => t.date.startsWith(ym)), days: daysInMonth };
+      }
+      // week (Monday - Sunday)
+      const day = now.getDay() || 7;
+      const mon = new Date(now); mon.setDate(now.getDate() - day + 1);
+      const monStr = mon.toISOString().slice(0, 10);
+      return { list: txs.filter(t => t.date >= monStr && t.date <= today), days: 7 };
+    }
+
+    function renderStatsView() {
+      const data = getActiveData();
+      document.getElementById('statsTitle').textContent = state.scope === 'shared' ? '共用統計與預算' : '統計與預算';
+
+      // Shared Debt Settlement Banner
+      const debtBanner = document.getElementById('debtBanner');
+      if (state.scope === 'shared' && state.settings.sharedMode === '拆帳代墊') {
+        debtBanner.classList.add('show');
+        let jPaid = 0, jOwe = 0, jSettle = 0, wPaid = 0, wOwe = 0, wSettle = 0;
+        data.transactions.forEach(t => {
+          if (t.txType === '結清轉帳') {
+            if (t.paidBy === '翔崽子') jSettle += t.gbpAmount;
+            if (t.paidBy === '阿綾') wSettle += t.gbpAmount;
+          } else if (t.splitMode === '拆帳代墊' && t.nature === '實際支出') {
+            if (t.paidBy === '翔崽子') jPaid += t.gbpAmount;
+            if (t.paidBy === '阿綾') wPaid += t.gbpAmount;
+            jOwe += (t.jamesOwe || 0);
+            wOwe += (t.weiOwe || 0);
+          }
+        });
+        const jNet = Math.round((jPaid - jOwe + jSettle - wSettle) * 100) / 100;
+        const wNet = -jNet;
+        document.getElementById('debtNetSummary').textContent =
+          `Net Balances · 翔崽子 ${jNet >= 0 ? '+' : '-'}£${Math.abs(jNet).toFixed(2)} ｜ 阿綾 ${wNet >= 0 ? '+' : '-'}£${Math.abs(wNet).toFixed(2)}`;
+        const rel = Math.abs(jNet) < 0.01
+          ? '目前已結清 £0.00'
+          : (jNet > 0 ? `阿綾 需支付 £${jNet.toFixed(2)} 給 翔崽子` : `翔崽子 需支付 £${Math.abs(jNet).toFixed(2)} 給 阿綾`);
+        document.getElementById('debtRelationText').textContent = rel;
+        debtBanner.dataset.jnet = jNet;
+      } else {
+        debtBanner.classList.remove('show');
+      }
+
+      // Period filtering
+      const { list, days } = filterPeriodTxs(data.transactions);
+      const expTxs = list.filter(t => t.txType === '支出' && t.nature !== '轉帳(不計入)' && t.nature !== '結清轉帳(不計入)');
+      const totalSpent = expTxs.reduce((s, t) => s + (t.gbpAmount || 0), 0);
+
+      // Monthly Forecast & Savings Calculator (always driven by monthly budgets!)
+      const monthlyIncome = state.scope === 'shared' ? state.settings.sharedIncome : state.settings.personalIncome;
+      document.getElementById('monthlyIncomeInput').value = monthlyIncome;
+      const totalMonthlyBudget = data.categories.reduce((s, c) => s + (Number(c.monthlyBudget) || 0), 0);
+      const totalWeeklyBudget = data.categories.reduce((s, c) => s + (Number(c.weeklyBudget) || 0), 0);
+      const estSurplus = monthlyIncome - totalMonthlyBudget;
+      const estSavingsAmt = Math.max(0, estSurplus);
+      const estSavingsRate = monthlyIncome > 0 ? (estSurplus / monthlyIncome) * 100 : 0;
+
+      document.getElementById('periodSpentTag').textContent = `本期 £${totalSpent.toFixed(2)}`;
+      document.getElementById('surplusLabel').textContent = estSurplus >= 0 ? '每月預估結餘' : '每月預估超支';
+      const surEl = document.getElementById('kpiSurplus');
+      surEl.textContent = `${estSurplus >= 0 ? '+' : '-'}£${Math.abs(estSurplus).toFixed(2)}`;
+      surEl.className = 'kpi-val num ' + (estSurplus >= 0 ? 'pos' : 'neg');
+      document.getElementById('kpiSavingsRate').textContent = `${estSavingsRate.toFixed(1)}%`;
+      document.getElementById('kpiSavingsAmt').textContent = `£${estSavingsAmt.toFixed(2)}`;
+      document.getElementById('kpiDailyAvg').textContent = `£${(totalSpent / days).toFixed(2)}`;
+
+      // Period Budget Target for Gauge
+      const periodTarget = state.period === 'week'
+        ? (totalWeeklyBudget || totalMonthlyBudget / 4)
+        : (state.period === 'year' ? totalMonthlyBudget * 12 : totalMonthlyBudget);
+
+      renderGauge(totalSpent, periodTarget);
+
+      // Category aggregation
+      const byCat = {};
+      expTxs.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.gbpAmount; });
+
+      if (state.chartMode === 'donut') renderDonut(byCat, totalSpent);
+      else renderBarChart(expTxs);
+
+      // Category Budget Cards (Editable!)
+      const isWeek = state.period === 'week';
+      document.getElementById('catBudgetHeader').textContent = isWeek
+        ? '各分類每週預算設定（手動輸入即時換算月預算）'
+        : '各分類每月預算設定（手動輸入即時更新結餘與儲蓄率）';
+
+      document.getElementById('catBudgetGrid').innerHTML = data.categories.map((c, idx) => {
+        const spent = byCat[c.name] || 0;
+        const limit = isWeek ? (Number(c.weeklyBudget) || 0) : (state.period === 'year' ? (Number(c.monthlyBudget) || 0) * 12 : (Number(c.monthlyBudget) || 0));
+        const pct = limit > 0 ? Math.min(100, (spent / limit) * 100) : (spent > 0 ? 100 : 0);
+        const cls = limit > 0 && spent > limit ? 'over' : (pct >= 80 ? 'warn' : '');
+        const editVal = isWeek ? c.weeklyBudget : c.monthlyBudget;
+        return `
+          <div class="cat-budget-card">
+            <div class="cb-head">
+              <span>${c.emoji} ${c.name}</span>
+            </div>
+            <div class="cb-spent num">已花 £${spent.toFixed(1)} / £${limit.toFixed(0)}</div>
+            <div class="progress-track"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>
+            <div class="cb-edit-row">
+              <span>${isWeek ? '週上限 £' : '月上限 £'}</span>
+              <input type="number" step="5" class="cb-input num" value="${editVal}" onchange="updateCatBudget(${idx}, this.value, ${isWeek})" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Transactions List
+      document.getElementById('txCountBadge').textContent = `${list.length} 筆`;
+      renderTxList(list);
+    }
+
+    function updateCatBudget(idx, val, isWeek) {
+      const n = Math.max(0, parseFloat(val) || 0);
+      const cat = getActiveData().categories[idx];
+      if (!cat) return;
+      if (isWeek) {
+        cat.weeklyBudget = n;
+        cat.monthlyBudget = Math.round(n * 4 * 100) / 100;
+      } else {
+        cat.monthlyBudget = n;
+        if (cat.expenseType === '變動支出') cat.weeklyBudget = Math.round((n / 4) * 100) / 100;
+      }
+      saveState();
+      renderStatsView();
+    }
+
+    function saveAllBudgetsToCloud() {
+      enqueueOp({
+        action: 'update_budgets',
+        mode: state.scope,
+        data: { categories: getActiveData().categories }
+      });
+      saveState();
+      showToast('已排入同步所有分類預算至試算表');
+    }
+
+    function renderGauge(spent, target) {
+      const ratio = target > 0 ? Math.min(1, spent / target) : 0;
+      const pct = target > 0 ? Math.round((spent / target) * 100) : 0;
+      const rem = target - spent;
+      const r = 74, cx = 95, cy = 88;
+      const len = Math.PI * r;
+      const offset = len * (1 - ratio);
+      const strokeColor = spent > target ? '#FF3B30' : (ratio > 0.8 ? '#FF9500' : '#1C1C1E');
+      document.getElementById('gaugeWrap').innerHTML = `
+        <svg width="190" height="106" viewBox="0 0 190 106">
+          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="14" stroke-linecap="round"/>
+          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="14" stroke-linecap="round"
+            stroke-dasharray="${len}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset .4s ease"/>
+          <text x="${cx}" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#8E8E93">已使用 ${pct}%</text>
+          <text x="${cx}" y="80" text-anchor="middle" font-size="24" font-weight="700" fill="#1C1C1E" class="num">${rem >= 0 ? '£' + rem.toFixed(0) : '-£' + Math.abs(rem).toFixed(0)}</text>
+          <text x="${cx}" y="98" text-anchor="middle" font-size="11" fill="#6E6E73">${rem >= 0 ? '本期剩餘預算' : '本期已超支'}</text>
+        </svg>
+      `;
+    }
+
+    function renderDonut(byCat, total) {
+      const entries = Object.entries(byCat).filter(([,v]) => v > 0).sort((a,b) => b[1] - a[1]);
+      if (!entries.length) {
+        document.getElementById('chartContainer').innerHTML = `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:18px 0;">本期尚無支出紀錄</div>`;
+        return;
+      }
+      const r = 46, c = 2 * Math.PI * r;
+      let acc = 0;
+      const slices = entries.map(([name, val], i) => {
+        const dash = (val / total) * c;
+        const offset = -acc;
+        acc += dash;
+        const color = PALETTE[i % PALETTE.length];
+        return `<circle r="${r}" cx="60" cy="60" fill="none" stroke="${color}" stroke-width="18" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${offset}" transform="rotate(-90 60 60)"/>`;
+      }).join('');
+
+      const legend = entries.slice(0, 6).map(([name, val], i) => {
+        const pct = ((val / total) * 100).toFixed(1);
+        const cat = getActiveData().categories.find(x => x.name === name);
+        return `
+          <div class="legend-item">
+            <div class="legend-left">
+              <span class="legend-dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
+              <span class="legend-name">${cat ? cat.emoji + ' ' : ''}${name}</span>
+            </div>
+            <span class="legend-pct num">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('chartContainer').innerHTML = `
+        <div class="donut-layout">
+          <svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0;">
+            ${slices}
+            <text x="60" y="57" text-anchor="middle" font-size="10" fill="#8E8E93">TOTAL</text>
+            <text x="60" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">£${total.toFixed(0)}</text>
+          </svg>
+          <div class="legend-list">${legend}</div>
+        </div>
+      `;
+    }
+
+    function renderBarChart(expTxs) {
+      const buckets = {};
+      if (state.period === 'week') {
+        ['一','二','三','四','五','六','日'].forEach(d => buckets[d] = 0);
+        expTxs.forEach(t => {
+          const dayIdx = (new Date(t.date + 'T00:00:00').getDay() + 6) % 7;
+          const lbl = ['一','二','三','四','五','六','日'][dayIdx];
+          buckets[lbl] += t.gbpAmount;
+        });
+      } else if (state.period === 'year') {
+        for (let m = 1; m <= 12; m++) buckets[m + '月'] = 0;
+        expTxs.forEach(t => {
+          const m = parseInt(t.date.slice(5,7), 10) + '月';
+          buckets[m] = (buckets[m] || 0) + t.gbpAmount;
+        });
+      } else {
+        ['W1','W2','W3','W4','W5'].forEach(w => buckets[w] = 0);
+        expTxs.forEach(t => {
+          const d = parseInt(t.date.slice(8,10), 10);
+          const w = 'W' + Math.min(5, Math.ceil(d / 7));
+          buckets[w] += t.gbpAmount;
+        });
+      }
+      const keys = Object.keys(buckets);
+      const vals = Object.values(buckets);
+      const max = Math.max(10, ...vals);
+      const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+      const w = 320, h = 128, padB = 22;
+      const barW = Math.min(26, (w - 20) / keys.length - 8);
+      const avgY = h - padB - (avg / max) * (h - padB - 12);
+
+      const bars = keys.map((k, i) => {
+        const x = 14 + i * ((w - 28) / keys.length) + (((w - 28) / keys.length) - barW) / 2;
+        const bh = (vals[i] / max) * (h - padB - 12);
+        const y = h - padB - bh;
+        return `
+          <rect x="${x}" y="12" width="${barW}" height="${h - padB - 12}" rx="6" fill="rgba(0,0,0,0.04)"/>
+          <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, bh)}" rx="6" fill="#1C1C1E"/>
+          <text x="${x + barW/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#8E8E93">${k}</text>
+        `;
+      }).join('');
+
+      document.getElementById('chartContainer').innerHTML = `
+        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
+          <line x1="10" y1="${avgY}" x2="${w-10}" y2="${avgY}" stroke="#8E8E93" stroke-dasharray="4 4" stroke-width="1"/>
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderTxList(list) {
+      const container = document.getElementById('txList');
+      if (!list.length) {
+        container.innerHTML = `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:16px 0;">目前無交易紀錄</div>`;
+        return;
+      }
+      const grouped = {};
+      list.forEach(t => {
+        if (!grouped[t.date]) grouped[t.date] = [];
+        grouped[t.date].push(t);
+      });
+      const dates = Object.keys(grouped).sort((a,b) => b.localeCompare(a));
+      const cats = getActiveData().categories;
+
+      container.innerHTML = dates.map(d => {
+        const daySum = grouped[d].filter(x => x.txType === '支出').reduce((s,x) => s + x.gbpAmount, 0);
+        const rows = grouped[d].map(t => {
+          const cat = cats.find(c => c.name === t.category);
+          const em = cat ? cat.emoji : (t.txType === '收入' ? '💰' : '⇄');
+          const sub = state.scope === 'shared'
+            ? `${t.paidBy || ''} · ${t.splitMode === '拆帳代墊' ? `翔${t.jamesRatio}%/綾${t.weiRatio}%` : '共同帳戶'}`
+            : `${t.wallet || ''} · ${t.category}`;
+          const sign = t.txType === '收入' ? '+' : (t.txType === '支出' ? '-' : '');
+          const color = t.txType === '收入' ? 'var(--green)' : 'var(--text)';
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-ico">${em}</div>
+                <div style="min-width:0;">
+                  <div class="tx-name">${t.title || t.category}</div>
+                  <div class="tx-meta">${sub}</div>
+                </div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amt num" style="color:${color};">${sign}£${(t.gbpAmount || 0).toFixed(2)}</div>
+                <button class="tx-del" onclick="deleteTx('${t.id}')">刪除</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `<div class="tx-date-head"><span>${d}</span><span class="num">-£${daySum.toFixed(2)}</span></div>${rows}`;
+      }).join('');
+    }
+
+    function deleteTx(id) {
+      if (!confirm('確定要刪除此筆紀錄？（將同步從試算表移除）')) return;
+      const data = getActiveData();
+      data.transactions = data.transactions.filter(t => t.id !== id);
+      enqueueOp({ action: 'delete_tx', mode: state.scope, txId: id });
+      saveState();
+      renderAll();
+      showToast('已刪除並排入同步');
+    }
+
+    function quickSettle() {
+      const jNet = parseFloat(document.getElementById('debtBanner').dataset.jnet || '0');
+      if (Math.abs(jNet) < 0.01) return showToast('目前沒有待結清金額');
+      const payer = jNet > 0 ? '阿綾' : '翔崽子';
+      const amt = Math.abs(jNet);
+      if (!confirm(`確認記錄一筆結清轉帳：${payer} 支付 £${amt.toFixed(2)}？`)) return;
+      const tx = {
+        id: 'SETTLE-' + Date.now(),
+        date: todayStr(),
+        txType: '結清轉帳',
+        expenseType: '非支出',
+        category: '結清轉帳',
+        title: `${payer} 結清分帳`,
+        currency: 'GBP',
+        amount: amt,
+        rate: 1,
+        gbpAmount: amt,
+        paidBy: payer,
+        splitMode: '拆帳代墊',
+        jamesRatio: 0, weiRatio: 0, jamesOwe: 0, weiOwe: 0,
+        wallet: '銀行轉帳',
+        nature: '結清轉帳(不計入)',
+        note: 'App 一鍵結清'
+      };
+      state.shared.transactions.unshift(tx);
+      enqueueOp({ action: 'add_tx', mode: 'shared', data: tx });
+      saveState();
+      renderStatsView();
+      showToast('已記錄結清轉帳');
+    }
+
+    // ================= TAB 3: WALLET =================
+    function togglePrivacy() {
+      state.hideBalance = !state.hideBalance;
+      renderWalletView();
+    }
+
+    function computeWalletBalances() {
+      const map = {};
+      state.personal.wallets.forEach(w => {
+        map[w.name] = { ...w, balance: Number(w.initialBalance) || 0 };
+      });
+      state.personal.transactions.forEach(t => {
+        const w = map[t.wallet];
+        const amt = w && w.currency === t.currency ? t.amount : t.gbpAmount;
+        if (w) {
+          if (w.type === '信用卡') {
+            if (t.txType === '支出') w.balance -= amt;
+          } else {
+            if (t.txType === '支出') w.balance -= amt;
+            else if (t.txType === '收入') w.balance += amt;
+            else if (t.txType === '轉帳') w.balance -= amt;
+          }
+        }
+        if (t.txType === '轉帳' && t.toWallet && map[t.toWallet]) {
+          map[t.toWallet].balance += amt;
+        }
+      });
+      return Object.values(map);
+    }
+
+    function fmtBal(val, curr) {
+      if (state.hideBalance) return '••••';
+      const sym = curr === 'TWD' ? 'NT$' : '£';
+      const sign = val < 0 ? '-' : '';
+      return `${sign}${sym}${Math.abs(val).toLocaleString('en-GB', { minimumFractionDigits: curr === 'TWD' ? 0 : 2, maximumFractionDigits: curr === 'TWD' ? 0 : 2 })}`;
+    }
+
+    function renderWalletView() {
+      const wallets = computeWalletBalances();
+      const rate = state.settings.twdToGbp || 0.0245;
+      let dispGbp = 0, debtGbp = 0;
+
+      const banks = wallets.filter(w => w.type !== '信用卡');
+      const cards = wallets.filter(w => w.type === '信用卡');
+
+      banks.forEach(w => { dispGbp += w.currency === 'TWD' ? w.balance * rate : w.balance; });
+      cards.forEach(w => { debtGbp += w.currency === 'TWD' ? w.balance * rate : w.balance; });
+
+      const net = dispGbp + debtGbp;
+      document.getElementById('netAssetsVal').textContent = fmtBal(net, 'GBP');
+      document.getElementById('walletDisposable').textContent = fmtBal(dispGbp, 'GBP');
+      document.getElementById('walletDebt').textContent = fmtBal(debtGbp, 'GBP');
+
+      const renderList = (arr, ico) => arr.map(w => `
+        <div class="wallet-row">
+          <div class="wallet-left">
+            <div class="wallet-icon">${ico}</div>
+            <div>
+              <div class="wallet-name">${w.name}</div>
+              <div class="wallet-sub">${w.currency} · ${w.type}</div>
+            </div>
+          </div>
+          <div class="wallet-bal num" style="color:${w.balance < 0 ? 'var(--red)' : 'var(--text)'};">${fmtBal(w.balance, w.currency)}</div>
+        </div>
+      `).join('') || '<div style="color:var(--text-3);font-size:13px;">尚無帳戶</div>';
+
+      document.getElementById('bankList').innerHTML = renderList(banks, '🏦');
+      document.getElementById('creditList').innerHTML = renderList(cards, '💳');
+    }
+
+    function confirmAddWallet() {
+      const name = document.getElementById('newWalletName').value.trim();
+      const type = document.getElementById('newWalletType').value;
+      const currency = document.getElementById('newWalletCurr').value;
+      const initialBalance = parseFloat(document.getElementById('newWalletBal').value) || 0;
+      if (!name) return showToast('請輸入帳戶名稱');
+      if (state.personal.wallets.some(w => w.name === name)) return showToast('帳戶已存在');
+
+      const w = { name, type, currency, initialBalance };
+      state.personal.wallets.push(w);
+      enqueueOp({ action: 'add_wallet', mode: 'personal', data: w });
+      document.getElementById('newWalletName').value = '';
+      closeModal('addWalletModal');
+      saveState();
+      renderAll();
+      showToast(`已新增帳戶「${name}」`);
+    }
+
+    function jumpToTransfer() {
+      setScope('personal');
+      setTxType('轉帳');
+      switchTab('add');
+    }
+
+    // ================= 離線佇列與雲端同步 =================
+    function enqueueOp(op) {
+      state.queue.push(op);
+      saveState();
+      if (navigator.onLine && state.settings.apiUrl) {
+        flushQueue(false);
+      }
+    }
+
+    function updateSyncUI() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (!state.settings.apiUrl) {
+        dot.className = 'dot offline';
+        txt.textContent = '本機測試';
+        return;
+      }
+      if (!navigator.onLine) {
+        dot.className = 'dot offline';
+        txt.textContent = state.queue.length ? `離線 (${state.queue.length})` : '離線中';
+        return;
+      }
+      if (state.queue.length > 0) {
+        dot.className = 'dot pending';
+        txt.textContent = `待同步 (${state.queue.length})`;
+      } else {
+        dot.className = 'dot';
+        txt.textContent = '已同步';
+      }
+    }
+
+    async function flushQueue(manual) {
+      if (!state.settings.apiUrl) {
+        if (manual) openModal('settingsModal');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (manual) showToast('目前離線，連網後將自動上傳');
+        return;
+      }
+      if (state.queue.length === 0) {
+        if (manual) pullFromCloud();
+        return;
+      }
+      const ops = [...state.queue];
+      try {
+        const res = await fetch(state.settings.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'batch_sync',
+            token: state.settings.token,
+            operations: ops
+          })
+        });
+        const json = await res.json();
+        if (json.ok) {
+          state.queue = state.queue.slice(ops.length);
+          saveState();
+          if (manual) showToast(`已成功同步 ${ops.length} 筆操作`);
+        } else {
+          if (manual) showToast('同步失敗：' + (json.error || 'Token 錯誤'));
+        }
+      } catch (err) {
+        if (manual) showToast('連線失敗，已保留於離線佇列');
+      }
+    }
+
+    async function pullFromCloud() {
+      if (!state.settings.apiUrl) return showToast('請先填入 Apps Script 網址');
+      try {
+        showToast('正在從試算表拉取最新資料…');
+        const url = `${state.settings.apiUrl}?action=sync&token=${encodeURIComponent(state.settings.token)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) return showToast('拉取失敗：' + json.error);
+
+        if (json.personal) {
+          if (json.personal.categories?.length) state.personal.categories = json.personal.categories;
+          if (json.personal.wallets?.length) state.personal.wallets = json.personal.wallets;
+          if (json.personal.transactions) state.personal.transactions = json.personal.transactions.reverse();
+        }
+        if (json.shared) {
+          if (json.shared.categories?.length) state.shared.categories = json.shared.categories;
+          if (json.shared.transactions) state.shared.transactions = json.shared.transactions.reverse();
+        }
+        saveState();
+        renderAll();
+        closeModal('settingsModal');
+        showToast('已同步個人與共用最新帳本');
+      } catch {
+        showToast('拉取失敗，請確認 Web App 部署權限');
+      }
+    }
+
+    function saveSettings() {
+      state.settings.apiUrl = document.getElementById('cfgApiUrl').value.trim();
+      state.settings.token = document.getElementById('cfgToken').value.trim();
+      state.settings.sharedMode = document.getElementById('cfgSharedMode').value;
+      state.settings.twdToGbp = parseFloat(document.getElementById('cfgRate').value) || 0.0245;
+      document.getElementById('rateInput').value = state.settings.twdToGbp;
+      saveState();
+      renderAll();
+      closeModal('settingsModal');
+      showToast('設定已儲存');
+    }
+  </script>
+</body>
+</html>
