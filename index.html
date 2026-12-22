@@ -1353,6 +1353,10 @@
         <button class="btn-secondary" onclick="pullFromCloud()">從試算表拉取最新</button>
         <button class="btn-primary" onclick="saveSettings()">儲存設定</button>
       </div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <span style="font-size:12px; color:var(--text-3);">介面版本 · v5</span>
+        <button type="button" onclick="forceAppUpdate()" style="border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-2); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">檢查並更新介面</button>
+      </div>
     </div>
   </div>
 
@@ -1462,7 +1466,7 @@
       renderEmojiSuggestions();
       renderAll();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        initServiceWorkerAutoUpdate();
       }
       window.addEventListener('online', () => {
         showToast('網路已恢復，自動補傳離線紀錄中…');
@@ -1471,6 +1475,59 @@
       window.addEventListener('offline', updateSyncUI);
       if (navigator.onLine && state.queue.length > 0) flushQueue(false);
     });
+
+    // ================= Service Worker 自動更新機制 =================
+    let swRegRef = null;
+    let swReloading = false;
+    function initServiceWorkerAutoUpdate() {
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          swRegRef = reg;
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
+
+      // 當新版 SW 接管時自動重新載入（避免首次安裝多餘重整）
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || swReloading) return;
+        swReloading = true;
+        window.location.reload();
+      });
+
+      // iOS 主畫面 PWA 從背景切回前景時，主動檢查新版
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && navigator.onLine && swRegRef) {
+          swRegRef.update().catch(() => {});
+        }
+      });
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && navigator.onLine && swRegRef) {
+          swRegRef.update().catch(() => {});
+        }
+      });
+    }
+
+    async function forceAppUpdate() {
+      if (!navigator.onLine) return showToast('目前離線，連網後即可更新介面');
+      showToast('正在檢查並更新介面…');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if (swRegRef) {
+          await swRegRef.update();
+        } else if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        }
+      } catch {}
+      // 保留 localStorage ('london_ledger_v1') 不動，以時間戳穿透 HTTP 快取重載
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', String(Date.now()));
+      window.location.replace(url.toString());
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
