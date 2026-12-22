@@ -32,17 +32,22 @@
       --radius-md: 16px;
       --radius-sm: 12px;
       --shadow: 0 4px 18px rgba(0, 0, 0, 0.34);
-      --safe-top: env(safe-area-inset-top, 12px);
-      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       margin: 0; padding: 0;
+      overflow: hidden;
       background: var(--bg); color: var(--text);
       font-family: "PingFang TC", "PingFang SC", "蘋方-繁", "蘋方-簡", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
       -webkit-font-smoothing: antialiased;
-      overscroll-behavior-y: none;
+      overscroll-behavior: none;
       user-select: none;
     }
     input, select, button { font-family: inherit; }
@@ -52,29 +57,29 @@
     }
     .num { font-variant-numeric: tabular-nums; }
 
-    /* App Shell */
+    /* App Shell (3-row fixed flex shell eliminates iOS 15-26 100dvh & fixed-bottom jump bug) */
     .app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding-top: calc(var(--safe-top) + 8px);
-      padding-bottom: calc(74px + var(--safe-bottom));
+      overflow: hidden;
+      background: var(--bg);
+      padding-top: calc(var(--safe-top) + 4px);
     }
 
     /* Top Global Header */
     .topbar {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 18px 8px;
-      position: sticky;
-      top: 0;
+      padding: 4px 18px 6px;
       z-index: 20;
-      background: rgba(20, 20, 22, 0.84);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: var(--bg);
     }
     .scope-switch {
       display: inline-flex;
@@ -142,9 +147,18 @@
     }
     .icon-btn.ghost:active { opacity: 0.65; }
 
-    /* Views */
-    .view { display: none; padding: 0 18px; flex: 1; }
+    /* Views (independent scrollable pane between fixed topbar and tabbar footer) */
+    .view {
+      display: none;
+      padding: 0 18px 14px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
     .view.active { display: flex; flex-direction: column; }
+    #view-add { padding-bottom: 4px; }
 
     /* Cards */
     .card {
@@ -179,7 +193,7 @@
       color: var(--text-3);
       font-size: 15px;
       font-weight: 600;
-      padding: 8px 4px 9px;
+      padding: 7px 4px 8px;
       cursor: pointer;
       position: relative;
       transition: color 0.18s ease;
@@ -198,7 +212,7 @@
 
     .amount-block {
       border-bottom: 1px solid var(--hairline);
-      padding: 13px 0 9px;
+      padding: 10px 0 8px;
     }
     .amount-row {
       display: flex;
@@ -211,7 +225,7 @@
       border: none;
       background: transparent;
       padding: 0;
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -229,7 +243,7 @@
       transform: translateY(-2px);
     }
     .amount-display {
-      font-size: 42px;
+      font-size: 38px;
       font-weight: 500;
       letter-spacing: -0.025em;
       color: var(--text);
@@ -279,7 +293,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      padding: 7px 0 2px;
+      padding: 5px 0 2px;
     }
     .date-trigger {
       position: relative;
@@ -311,19 +325,19 @@
     .ledger-form {
       display: flex;
       flex-direction: column;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
     .ledger-row {
       display: flex;
       align-items: center;
-      min-height: 40px;
-      padding: 3px 0;
+      min-height: 36px;
+      padding: 2px 0;
       border-bottom: 1px solid var(--hairline);
       gap: 12px;
     }
     .ledger-row.top-align {
       align-items: flex-start;
-      padding: 6px 0;
+      padding: 5px 0;
     }
     .ledger-label {
       width: 68px;
@@ -440,13 +454,14 @@
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      gap: 6px;
       margin-top: auto;
-      padding-bottom: 6px;
+      padding: 6px 0 2px;
+      flex-shrink: 0;
     }
     .key {
-      height: 44px;
-      border-radius: 14px;
+      height: 43px;
+      border-radius: 13px;
       border: 1px solid var(--hairline);
       background: var(--surface);
       font-size: 21px;
@@ -772,18 +787,17 @@
       cursor: pointer;
     }
 
-    /* Bottom Floating Glass Tab Bar (3 Main Tabs, Icon Only, Slim Capsule) */
+    /* Bottom Floating Glass Tab Bar (flex footer inside fixed .app shell: zero iOS jump/gap) */
     .tabbar-wrap {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      padding: 0 36px calc(8px + var(--safe-bottom));
-      pointer-events: none;
+      flex-shrink: 0;
+      padding: 8px 36px max(10px, var(--safe-bottom));
+      background: var(--bg);
       z-index: 30;
     }
     .tabbar {
       max-width: 360px;
       margin: 0 auto;
-      background: rgba(31, 31, 35, 0.86);
+      background: rgba(31, 31, 35, 0.92);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -792,7 +806,6 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       padding: 4px;
-      pointer-events: auto;
     }
     .tab-btn {
       border: none;
@@ -1166,26 +1179,26 @@
         <div id="creditList"></div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <button class="btn-secondary" onclick="jumpToTransfer()">⇄ 轉帳 / 繳卡費</button>
         <button class="btn-primary" onclick="openModal('addWalletModal')">＋ 新增帳戶</button>
       </div>
     </main>
-  </div>
 
-  <!-- Floating Frosted Glass Bottom Tab Bar -->
-  <div class="tabbar-wrap">
-    <nav class="tabbar">
-      <button class="tab-btn active" id="tab-add" onclick="switchTab('add')" aria-label="記帳">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-      </button>
-      <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')" aria-label="統計">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
-      </button>
-      <button class="tab-btn" id="tab-wallet" onclick="switchTab('wallet')" aria-label="錢包">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
-      </button>
-    </nav>
+    <!-- Bottom Slim Capsule Tab Bar (anchored inside .app flex shell) -->
+    <div class="tabbar-wrap">
+      <nav class="tabbar">
+        <button class="tab-btn active" id="tab-add" onclick="switchTab('add')" aria-label="記帳">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        </button>
+        <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')" aria-label="統計">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
+        </button>
+        <button class="tab-btn" id="tab-wallet" onclick="switchTab('wallet')" aria-label="錢包">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
+        </button>
+      </nav>
+    </div>
   </div>
 
   <!-- Category Picker Modal -->
@@ -1363,7 +1376,7 @@
         <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
       </div>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span style="font-size:12px; color:var(--text-3);">介面版本 · v6</span>
+        <span style="font-size:12px; color:var(--text-3);">介面版本 · v7</span>
         <button type="button" onclick="forceAppUpdate()" style="border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-2); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">檢查並更新介面</button>
       </div>
     </div>
@@ -1455,6 +1468,59 @@
 
     const STORAGE_KEY = 'london_ledger_v1';
     const BACKUP_KEY = 'london_ledger_backup_v1';
+    const AUTH_KEY = 'london_ledger_auth_v1';
+
+    // 獨立 IndexedDB 備援（保存連線設定，即使 localStorage 異常也能自動還原登入）
+    function idbOpen_() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('no-idb'));
+        const req = indexedDB.open('london_ledger_db', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSetAuth_(auth) {
+      try {
+        const db = await idbOpen_();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(auth, 'auth');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch {}
+    }
+    async function idbGetAuth_() {
+      try {
+        const db = await idbOpen_();
+        const val = await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').get('auth');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return val;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAuthBackup_() {
+      if (!state.settings.apiUrl) return;
+      const auth = {
+        apiUrl: state.settings.apiUrl,
+        token: state.settings.token || '',
+        sharedMode: state.settings.sharedMode || '拆帳代墊',
+        twdToGbp: state.settings.twdToGbp || 0.0245
+      };
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch {}
+      idbSetAuth_(auth);
+    }
 
     function mergeWithDefaults(parsed) {
       const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1468,21 +1534,34 @@
     }
 
     function loadState() {
+      let loaded = null;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          return mergeWithDefaults(JSON.parse(raw));
-        }
+        if (raw) loaded = mergeWithDefaults(JSON.parse(raw));
       } catch {}
       // 若主資料異常損毀，嘗試從鏡像備份自動復原
-      try {
-        const bak = localStorage.getItem(BACKUP_KEY);
-        if (bak) {
-          setTimeout(() => showToast('偵測到本機資料異常，已自動從備份復原'), 400);
-          return mergeWithDefaults(JSON.parse(bak));
-        }
-      } catch {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (!loaded) {
+        try {
+          const bak = localStorage.getItem(BACKUP_KEY);
+          if (bak) {
+            setTimeout(() => showToast('偵測到本機資料異常，已自動從備份復原'), 400);
+            loaded = mergeWithDefaults(JSON.parse(bak));
+          }
+        } catch {}
+      }
+      if (!loaded) loaded = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+      // 若連線資訊遺失，自動從獨立 AUTH_KEY 補回
+      if (!loaded.settings.apiUrl) {
+        try {
+          const authRaw = localStorage.getItem(AUTH_KEY);
+          if (authRaw) {
+            const auth = JSON.parse(authRaw);
+            if (auth && auth.apiUrl) Object.assign(loaded.settings, auth);
+          }
+        } catch {}
+      }
+      return loaded;
     }
 
     function saveState() {
@@ -1490,6 +1569,7 @@
         const serialized = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, serialized);
         try { localStorage.setItem(BACKUP_KEY, serialized); } catch {}
+        saveAuthBackup_();
       } catch (err) {
         showToast('本機儲存失敗（空間已滿？），請立刻匯出備份或同步雲端！');
       }
@@ -1497,7 +1577,17 @@
     }
 
     // ================= 初始化 =================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 若 localStorage 找不到連線設定，嘗試從 IndexedDB 自動復原登入
+      if (!state.settings.apiUrl) {
+        const idbAuth = await idbGetAuth_();
+        if (idbAuth && idbAuth.apiUrl) {
+          Object.assign(state.settings, idbAuth);
+          saveState();
+          showToast('已自動復原雲端登入設定');
+        }
+      }
+
       document.getElementById('dateInput').value = todayStr();
       updateDateLabel();
       document.getElementById('rateInput').value = state.settings.twdToGbp;
@@ -1514,7 +1604,11 @@
         flushQueue(false);
       });
       window.addEventListener('offline', updateSyncUI);
-      if (navigator.onLine && state.queue.length > 0) flushQueue(false);
+      // 已綁定雲端且連網時自動登入同步（不打擾離線記帳）
+      if (navigator.onLine && state.settings.apiUrl) {
+        if (state.queue.length > 0) flushQueue(false);
+        else pullFromCloud(true);
+      }
     });
 
     // ================= Service Worker 自動更新機制 =================
@@ -2608,22 +2702,29 @@
       }
     }
 
-    async function pullFromCloud() {
-      if (!state.settings.apiUrl) return showToast('請先填入 Apps Script 網址');
+    async function pullFromCloud(silent = false) {
+      if (!state.settings.apiUrl) {
+        if (!silent) showToast('請先填入 Apps Script 網址');
+        return;
+      }
       // 保護機制：拉取前先自動上傳待同步佇列，避免蓋掉未上傳的離線紀錄
       if (state.queue.length > 0) {
-        showToast(`偵測到 ${state.queue.length} 筆待同步資料，先上傳雲端中…`);
+        if (!silent) showToast(`偵測到 ${state.queue.length} 筆待同步資料，先上傳雲端中…`);
         await flushQueue(false);
         if (state.queue.length > 0) {
-          return showToast(`尚有 ${state.queue.length} 筆未上傳，已中止覆蓋以保護資料！`);
+          if (!silent) showToast(`尚有 ${state.queue.length} 筆未上傳，已中止覆蓋以保護資料！`);
+          return;
         }
       }
       try {
-        showToast('正在從試算表拉取最新資料…');
+        if (!silent) showToast('正在從試算表拉取最新資料…');
         const url = `${state.settings.apiUrl}?action=sync&token=${encodeURIComponent(state.settings.token)}`;
         const res = await fetch(url, { cache: 'no-store' });
         const json = await res.json();
-        if (!json.ok) return showToast('拉取失敗：' + json.error);
+        if (!json.ok) {
+          if (!silent) showToast('拉取失敗：' + json.error);
+          return;
+        }
 
         if (json.personal) {
           if (json.personal.categories?.length) state.personal.categories = json.personal.categories;
@@ -2637,10 +2738,12 @@
         state.settings.lastSyncAt = new Date().toISOString();
         saveState();
         renderAll();
-        closeModal('settingsModal');
-        showToast('已同步個人與共用最新帳本');
+        if (!silent) {
+          closeModal('settingsModal');
+          showToast('已同步個人與共用最新帳本');
+        }
       } catch {
-        showToast('拉取失敗，請確認 Web App 部署權限');
+        if (!silent) showToast('拉取失敗，請確認 Web App 部署權限');
       }
     }
 
@@ -2648,7 +2751,7 @@
       try {
         const snapshot = {
           app: 'London Ledger',
-          version: 'v6',
+          version: 'v7',
           exportedAt: new Date().toISOString(),
           state
         };
