@@ -1353,8 +1353,17 @@
         <button class="btn-secondary" onclick="pullFromCloud()">從試算表拉取最新</button>
         <button class="btn-primary" onclick="saveSettings()">儲存設定</button>
       </div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline);">
+        <div style="font-size:12px; font-weight:600; color:var(--text-2); margin-bottom:6px;">資料安全與備份</div>
+        <div id="backupStatusText" style="font-size:12px; color:var(--text-3); margin-bottom:10px; line-height:1.45;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-secondary" style="padding:9px 10px; font-size:12px;" onclick="exportBackupJson()">匯出 JSON 備份</button>
+          <button type="button" class="btn-secondary" style="padding:9px 10px; font-size:12px;" onclick="triggerImportBackup()">匯入還原備份</button>
+        </div>
+        <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
+      </div>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span style="font-size:12px; color:var(--text-3);">介面版本 · v5</span>
+        <span style="font-size:12px; color:var(--text-3);">介面版本 · v6</span>
         <button type="button" onclick="forceAppUpdate()" style="border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-2); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">檢查並更新介面</button>
       </div>
     </div>
@@ -1379,7 +1388,8 @@
         sharedMode: '拆帳代墊', // '拆帳代墊' | '共同帳戶'
         twdToGbp: 0.0245,
         personalIncome: 2093.3,
-        sharedIncome: 3000
+        sharedIncome: 3000,
+        lastSyncAt: ''
       },
       personal: {
         categories: [
@@ -1443,18 +1453,46 @@
       weiRatio: 50
     };
 
+    const STORAGE_KEY = 'london_ledger_v1';
+    const BACKUP_KEY = 'london_ledger_backup_v1';
+
+    function mergeWithDefaults(parsed) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (!parsed || typeof parsed !== 'object') return base;
+      const merged = Object.assign({}, base, parsed);
+      merged.settings = Object.assign({}, base.settings, parsed.settings || {});
+      merged.personal = Object.assign({}, base.personal, parsed.personal || {});
+      merged.shared = Object.assign({}, base.shared, parsed.shared || {});
+      if (!Array.isArray(merged.queue)) merged.queue = [];
+      return merged;
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem('london_ledger_v1');
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
-      } catch {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return mergeWithDefaults(JSON.parse(raw));
+        }
+      } catch {}
+      // 若主資料異常損毀，嘗試從鏡像備份自動復原
+      try {
+        const bak = localStorage.getItem(BACKUP_KEY);
+        if (bak) {
+          setTimeout(() => showToast('偵測到本機資料異常，已自動從備份復原'), 400);
+          return mergeWithDefaults(JSON.parse(bak));
+        }
+      } catch {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
+
     function saveState() {
-      localStorage.setItem('london_ledger_v1', JSON.stringify(state));
+      try {
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        try { localStorage.setItem(BACKUP_KEY, serialized); } catch {}
+      } catch (err) {
+        showToast('本機儲存失敗（空間已滿？），請立刻匯出備份或同步雲端！');
+      }
       updateSyncUI();
     }
 
@@ -1467,6 +1505,9 @@
       renderAll();
       if ('serviceWorker' in navigator) {
         initServiceWorkerAutoUpdate();
+      }
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
       }
       window.addEventListener('online', () => {
         showToast('網路已恢復，自動補傳離線紀錄中…');
@@ -1495,15 +1536,17 @@
         window.location.reload();
       });
 
-      // iOS 主畫面 PWA 從背景切回前景時，主動檢查新版
+      // iOS 主畫面 PWA 從背景切回前景時，主動檢查新版並補傳離線佇列
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && navigator.onLine && swRegRef) {
-          swRegRef.update().catch(() => {});
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          if (swRegRef) swRegRef.update().catch(() => {});
+          if (state.queue.length > 0) flushQueue(false);
         }
       });
       window.addEventListener('pageshow', (e) => {
-        if (e.persisted && navigator.onLine && swRegRef) {
-          swRegRef.update().catch(() => {});
+        if (e.persisted && navigator.onLine) {
+          if (swRegRef) swRegRef.update().catch(() => {});
+          if (state.queue.length > 0) flushQueue(false);
         }
       });
     }
@@ -1543,6 +1586,7 @@
         document.getElementById('cfgToken').value = state.settings.token || '';
         document.getElementById('cfgSharedMode').value = state.settings.sharedMode || '拆帳代墊';
         document.getElementById('cfgRate').value = state.settings.twdToGbp || 0.0245;
+        renderBackupStatus();
       }
       document.getElementById(id).classList.add('show');
     }
@@ -2457,7 +2501,12 @@
     }
 
     // ================= 離線佇列與雲端同步 =================
+    let isSyncing = false;
+
     function enqueueOp(op) {
+      if (!op._opId) {
+        op._opId = 'OP-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      }
       state.queue.push(op);
       saveState();
       if (navigator.onLine && state.settings.apiUrl) {
@@ -2471,11 +2520,13 @@
       if (!state.settings.apiUrl) {
         dot.className = 'dot offline';
         txt.textContent = '本機測試';
+        renderBackupStatus();
         return;
       }
       if (!navigator.onLine) {
         dot.className = 'dot offline';
         txt.textContent = state.queue.length ? `離線 (${state.queue.length})` : '離線中';
+        renderBackupStatus();
         return;
       }
       if (state.queue.length > 0) {
@@ -2485,22 +2536,49 @@
         dot.className = 'dot';
         txt.textContent = '已同步';
       }
+      renderBackupStatus();
+    }
+
+    function renderBackupStatus() {
+      const el = document.getElementById('backupStatusText');
+      if (!el) return;
+      const last = state.settings.lastSyncAt
+        ? new Date(state.settings.lastSyncAt).toLocaleString('zh-TW', { hour12: false })
+        : '尚未同步';
+      const pCount = state.personal.transactions?.length || 0;
+      const sCount = state.shared.transactions?.length || 0;
+      if (!state.settings.apiUrl) {
+        el.innerHTML = `⚠️ 尚未連接 Google 試算表（僅存於手機本機：個人 ${pCount} 筆 / 共用 ${sCount} 筆），建議定期匯出備份。`;
+      } else if (state.queue.length > 0) {
+        el.innerHTML = `⏳ 尚有 <strong style="color:var(--amber);">${state.queue.length} 筆</strong>尚未上傳雲端｜上次同步：${last}`;
+      } else {
+        el.innerHTML = `✓ 所有紀錄已同步至 Google 試算表（個人 ${pCount} 筆 / 共用 ${sCount} 筆）<br>上次同步：${last}`;
+      }
     }
 
     async function flushQueue(manual) {
       if (!state.settings.apiUrl) {
         if (manual) openModal('settingsModal');
-        return;
+        return false;
       }
       if (!navigator.onLine) {
         if (manual) showToast('目前離線，連網後將自動上傳');
-        return;
+        return false;
       }
       if (state.queue.length === 0) {
-        if (manual) pullFromCloud();
-        return;
+        if (manual) await pullFromCloud();
+        return true;
       }
-      const ops = [...state.queue];
+      if (isSyncing) return false;
+      isSyncing = true;
+
+      const ops = state.queue.map((op) => {
+        if (!op._opId) op._opId = 'OP-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        return op;
+      });
+      const sentIds = new Set(ops.map((op) => op._opId));
+      const payloadOps = ops.map(({ _opId, ...rest }) => rest);
+
       try {
         const res = await fetch(state.settings.apiUrl, {
           method: 'POST',
@@ -2508,28 +2586,42 @@
           body: JSON.stringify({
             action: 'batch_sync',
             token: state.settings.token,
-            operations: ops
+            operations: payloadOps
           })
         });
         const json = await res.json();
         if (json.ok) {
-          state.queue = state.queue.slice(ops.length);
+          state.queue = state.queue.filter((op) => !sentIds.has(op._opId));
+          state.settings.lastSyncAt = new Date().toISOString();
           saveState();
           if (manual) showToast(`已成功同步 ${ops.length} 筆操作`);
+          return true;
         } else {
           if (manual) showToast('同步失敗：' + (json.error || 'Token 錯誤'));
+          return false;
         }
       } catch (err) {
         if (manual) showToast('連線失敗，已保留於離線佇列');
+        return false;
+      } finally {
+        isSyncing = false;
       }
     }
 
     async function pullFromCloud() {
       if (!state.settings.apiUrl) return showToast('請先填入 Apps Script 網址');
+      // 保護機制：拉取前先自動上傳待同步佇列，避免蓋掉未上傳的離線紀錄
+      if (state.queue.length > 0) {
+        showToast(`偵測到 ${state.queue.length} 筆待同步資料，先上傳雲端中…`);
+        await flushQueue(false);
+        if (state.queue.length > 0) {
+          return showToast(`尚有 ${state.queue.length} 筆未上傳，已中止覆蓋以保護資料！`);
+        }
+      }
       try {
         showToast('正在從試算表拉取最新資料…');
         const url = `${state.settings.apiUrl}?action=sync&token=${encodeURIComponent(state.settings.token)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok) return showToast('拉取失敗：' + json.error);
 
@@ -2542,6 +2634,7 @@
           if (json.shared.categories?.length) state.shared.categories = json.shared.categories;
           if (json.shared.transactions) state.shared.transactions = json.shared.transactions.reverse();
         }
+        state.settings.lastSyncAt = new Date().toISOString();
         saveState();
         renderAll();
         closeModal('settingsModal');
@@ -2549,6 +2642,63 @@
       } catch {
         showToast('拉取失敗，請確認 Web App 部署權限');
       }
+    }
+
+    function exportBackupJson() {
+      try {
+        const snapshot = {
+          app: 'London Ledger',
+          version: 'v6',
+          exportedAt: new Date().toISOString(),
+          state
+        };
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `london-ledger-backup-${todayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已匯出本機 JSON 備份檔');
+      } catch {
+        showToast('匯出失敗，請重試');
+      }
+    }
+
+    function triggerImportBackup() {
+      const inp = document.getElementById('importBackupInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const incoming = parsed && parsed.state ? parsed.state : parsed;
+          if (!incoming || !incoming.personal || !incoming.shared) {
+            return showToast('備份檔格式不正確');
+          }
+          const pLen = incoming.personal.transactions?.length || 0;
+          const sLen = incoming.shared.transactions?.length || 0;
+          if (!confirm(`確定要從備份檔還原嗎？\n（個人 ${pLen} 筆、共用 ${sLen} 筆）`)) return;
+          state = mergeWithDefaults(incoming);
+          saveState();
+          renderAll();
+          closeModal('settingsModal');
+          showToast('已從備份檔成功還原資料');
+        } catch {
+          showToast('讀取備份檔失敗，請確認為有效 JSON');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function saveSettings() {
