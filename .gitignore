@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Private backend & secrets (NEVER push to GitHub)
+Code.js
+Code.gs
+backend-private/
+.clasp.json
+.env
+.env.*
+*.secret*
+*.private.md
+*.local.md
