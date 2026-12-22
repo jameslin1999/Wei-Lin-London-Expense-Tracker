@@ -39,9 +39,9 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0;
       width: 100%;
-      height: 100%;
+      height: var(--app-h, 100%);
       margin: 0; padding: 0;
       overflow: hidden;
       background: var(--bg); color: var(--text);
@@ -57,11 +57,12 @@
     }
     .num { font-variant-numeric: tabular-nums; }
 
-    /* App Shell (3-row fixed flex shell eliminates iOS 15-26 100dvh & fixed-bottom jump bug) */
+    /* App Shell (3-row fixed flex shell + dynamic --app-h fixes iOS 26 standalone bottom gap) */
     .app {
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0;
       width: 100%;
+      height: var(--app-h, 100%);
       max-width: 480px;
       margin: 0 auto;
       display: flex;
@@ -69,6 +70,11 @@
       overflow: hidden;
       background: var(--bg);
       padding-top: calc(var(--safe-top) + 4px);
+    }
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body, .app {
+        height: var(--app-h, 100vh);
+      }
     }
 
     /* Top Global Header */
@@ -790,7 +796,7 @@
     /* Bottom Floating Glass Tab Bar (flex footer inside fixed .app shell: zero iOS jump/gap) */
     .tabbar-wrap {
       flex-shrink: 0;
-      padding: 8px 36px max(10px, var(--safe-bottom));
+      padding: 8px 36px max(12px, var(--safe-bottom));
       background: var(--bg);
       z-index: 30;
     }
@@ -1376,7 +1382,7 @@
         <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
       </div>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span style="font-size:12px; color:var(--text-3);">介面版本 · v7</span>
+        <span style="font-size:12px; color:var(--text-3);">介面版本 · v8</span>
         <button type="button" onclick="forceAppUpdate()" style="border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-2); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">檢查並更新介面</button>
       </div>
     </div>
@@ -1576,8 +1582,52 @@
       updateSyncUI();
     }
 
+    // ================= iOS 26 主畫面 PWA 高度鎖定修復 =================
+    function syncAppHeight() {
+      const isStandalone = (window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches
+      )) || window.navigator.standalone === true;
+
+      let h = window.innerHeight || 0;
+      if (window.visualViewport && window.visualViewport.height) {
+        const isKeyboardOpen = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (!isKeyboardOpen) {
+          h = isStandalone ? Math.max(h, Math.round(window.visualViewport.height)) : Math.round(window.visualViewport.height);
+        }
+      }
+      // iOS 26 standalone 冷啟動時 WebKit 可能誤回報 Safari 縮短高度（留下底部 ~80-100px 空白）
+      // 直式且非鍵盤開啟狀態下，補齊至實體螢幕高度 window.screen.height
+      if (isStandalone && window.screen && window.screen.height > window.screen.width) {
+        const isKeyboardOpen = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        const screenH = window.screen.height;
+        const diff = screenH - h;
+        if (!isKeyboardOpen && diff >= 20 && diff <= 160) {
+          h = screenH;
+        }
+      }
+      if (h > 0) {
+        document.documentElement.style.setProperty('--app-h', `${h}px`);
+      }
+    }
+    syncAppHeight();
+    window.addEventListener('resize', syncAppHeight);
+    window.addEventListener('orientationchange', () => setTimeout(syncAppHeight, 120));
+    window.addEventListener('pageshow', () => {
+      syncAppHeight();
+      setTimeout(syncAppHeight, 120);
+      setTimeout(syncAppHeight, 400);
+    });
+    window.addEventListener('focusout', () => setTimeout(syncAppHeight, 120));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncAppHeight);
+    }
+
     // ================= 初始化 =================
     document.addEventListener('DOMContentLoaded', async () => {
+      syncAppHeight();
+      setTimeout(syncAppHeight, 120);
+      setTimeout(syncAppHeight, 450);
       // 若 localStorage 找不到連線設定，嘗試從 IndexedDB 自動復原登入
       if (!state.settings.apiUrl) {
         const idbAuth = await idbGetAuth_();
@@ -1632,9 +1682,13 @@
 
       // iOS 主畫面 PWA 從背景切回前景時，主動檢查新版並補傳離線佇列
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && navigator.onLine) {
-          if (swRegRef) swRegRef.update().catch(() => {});
-          if (state.queue.length > 0) flushQueue(false);
+        if (document.visibilityState === 'visible') {
+          syncAppHeight();
+          setTimeout(syncAppHeight, 150);
+          if (navigator.onLine) {
+            if (swRegRef) swRegRef.update().catch(() => {});
+            if (state.queue.length > 0) flushQueue(false);
+          }
         }
       });
       window.addEventListener('pageshow', (e) => {
@@ -2751,7 +2805,7 @@
       try {
         const snapshot = {
           app: 'London Ledger',
-          version: 'v7',
+          version: 'v8',
           exportedAt: new Date().toISOString(),
           state
         };
