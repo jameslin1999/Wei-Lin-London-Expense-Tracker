@@ -52,6 +52,12 @@
       user-select: none;
     }
     input, select, button { font-family: inherit; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(0.88);
       opacity: 0.75;
@@ -170,6 +176,7 @@
       border: 1px solid var(--hairline);
       box-shadow: var(--shadow);
       margin-bottom: 14px;
+      flex-shrink: 0;
     }
     .card-title {
       font-size: 13px;
@@ -214,7 +221,7 @@
 
     .amount-block {
       border-bottom: 1px solid var(--hairline);
-      padding: 10px 0 8px;
+      padding: 18px 0 14px;
     }
     .amount-row {
       display: flex;
@@ -227,25 +234,25 @@
       border: none;
       background: transparent;
       padding: 0;
-      font-size: 30px;
+      font-size: 34px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
       transition: opacity 0.12s;
     }
     .currency-toggle:active { opacity: 0.65; }
     .currency-toggle .chev {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-2);
       transform: translateY(-2px);
     }
     .amount-display {
-      font-size: 38px;
+      font-size: 46px;
       font-weight: 500;
       letter-spacing: -0.025em;
       color: var(--text);
@@ -258,58 +265,38 @@
       min-width: 0;
     }
     .amount-display.zero { color: var(--text-3); }
-    .amount-display.sm { font-size: 32px; }
-    .amount-display.xs { font-size: 24px; }
+    .amount-display.sm { font-size: 34px; }
+    .amount-display.xs { font-size: 26px; }
     .calc-preview {
       text-align: right;
-      margin-top: 4px;
-      font-size: 13px;
+      margin-top: 6px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text-2);
       display: none;
     }
     .calc-preview.show { display: block; }
     .calc-preview.err { color: var(--red); }
-    .rate-bar {
-      display: none;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--text-2);
-    }
-    .rate-bar.show { display: flex; }
-    .rate-input {
-      width: 68px;
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      border-radius: 7px;
-      padding: 3px 6px;
-      font-size: 12px;
-      text-align: center;
-      color: var(--text);
-    }
 
     .date-row {
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      padding: 5px 0 2px;
+      padding: 12px 0 8px;
     }
     .date-trigger {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 13px;
+      gap: 6px;
+      font-size: 17px;
       font-weight: 500;
       color: var(--text-2);
       cursor: pointer;
       padding: 2px 0;
     }
     .date-trigger .chev {
-      font-size: 11px;
+      font-size: 13px;
       color: var(--text-3);
     }
     .date-trigger input[type="date"] {
@@ -323,23 +310,23 @@
       background: transparent;
     }
 
-    /* Hairline Ledger Form Rows */
+    /* Hairline Ledger Form Rows (generous spacing across Expense / Income / Transfer / Shared) */
     .ledger-form {
       display: flex;
       flex-direction: column;
-      margin-bottom: 4px;
+      margin-bottom: 10px;
     }
     .ledger-row {
       display: flex;
       align-items: center;
-      min-height: 36px;
-      padding: 2px 0;
+      min-height: 48px;
+      padding: 8px 0;
       border-bottom: 1px solid var(--hairline);
       gap: 12px;
     }
     .ledger-row.top-align {
       align-items: flex-start;
-      padding: 5px 0;
+      padding: 10px 0;
     }
     .ledger-label {
       width: 68px;
@@ -452,21 +439,21 @@
       margin-bottom: 16px;
     }
 
-    /* Apple Minimal Keypad (4 Columns with Operators) */
+    /* Apple Minimal Keypad (4 Columns with Operators, +20% taller) */
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 8px;
       margin-top: auto;
-      padding: 6px 0 2px;
+      padding: 8px 0 4px;
       flex-shrink: 0;
     }
     .key {
-      height: 43px;
-      border-radius: 13px;
+      height: 52px;
+      border-radius: 15px;
       border: 1px solid var(--hairline);
       background: var(--surface);
-      font-size: 21px;
+      font-size: 23px;
       font-weight: 500;
       color: var(--text);
       cursor: pointer;
@@ -527,6 +514,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      flex-shrink: 0;
     }
     .page-h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
 
@@ -556,19 +544,145 @@
       padding: 8px 12px;
       margin-bottom: 10px;
     }
-    .income-inline label { font-size: 12px; font-weight: 600; color: var(--text-2); }
-    .inline-num-input {
-      width: 108px;
+    .income-inline label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+    .income-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       border: 1px solid var(--hairline);
       background: var(--surface);
       border-radius: 9px;
-      padding: 5px 8px;
+      padding: 4px 8px;
+    }
+    .income-curr-sym {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .inline-num-input {
+      width: 92px;
+      border: none;
+      background: transparent;
+      padding: 2px 0;
       font-size: 14px;
       font-weight: 700;
       text-align: right;
       color: var(--text);
       outline: none;
     }
+
+    /* Currency Filter Pills (Insights / History) */
+    .curr-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+      min-height: 40px;
+      align-items: center;
+      scrollbar-width: none;
+    }
+    .curr-pills::-webkit-scrollbar { display: none; }
+    .curr-pill {
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .curr-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* iPhone Mail-style Swipe-to-Delete Row */
+    .swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .swipe-wrap:last-child { border-bottom: none; }
+    .swipe-actions {
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 82px;
+      background: var(--red);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .swipe-del-btn {
+      width: 100%;
+      border: none;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .swipe-content {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      touch-action: pan-y;
+    }
+    .swipe-content.dragging { transition: none; }
+
+    /* Multi-currency summary badges in Wallet */
+    .net-multi {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .net-badge {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .wallet-sub-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 2px;
+    }
+    .wallet-mini-chart {
+      width: 100%;
+      height: 54px;
+      display: block;
+      margin-top: 4px;
+    }
+    .cat-add-icon-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cat-add-icon-btn:active { background: var(--surface-3); }
 
     /* Gauge & Charts */
     .gauge-wrap {
@@ -789,17 +903,21 @@
       cursor: pointer;
     }
 
-    /* Bottom Floating Glass Tab Bar (flex footer inside fixed .app shell: zero iOS jump/gap) */
+    /* Bottom Floating Glass Tab Bar (3-tab capsule + standalone yellow + FAB, +30% larger & raised 1/3) */
     .tabbar-wrap {
       flex-shrink: 0;
-      padding: 8px 36px max(12px, var(--safe-bottom));
+      padding: 8px 20px max(26px, calc(var(--safe-bottom) + 18px));
       background: var(--bg);
       z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
     }
     .tabbar {
-      max-width: 360px;
-      margin: 0 auto;
-      background: rgba(31, 31, 35, 0.92);
+      flex: 1;
+      max-width: 280px;
+      background: rgba(31, 31, 35, 0.94);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -807,13 +925,13 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 4px;
+      padding: 5px;
     }
     .tab-btn {
       border: none;
       background: transparent;
       border-radius: 999px;
-      padding: 8px 6px;
+      padding: 12px 8px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -821,10 +939,30 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .tab-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .tab-btn svg { width: 26px; height: 26px; stroke-width: 2; }
     .tab-btn.active {
       background: var(--accent);
       color: var(--accent-text);
+    }
+    .fab-add {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: #FFCC00;
+      color: #141416;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(255, 204, 0, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .fab-add svg { width: 28px; height: 28px; stroke-width: 2.6; }
+    .fab-add:active { transform: scale(0.93); }
+    .fab-add.active {
+      box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px #FFCC00, 0 8px 24px rgba(255, 204, 0, 0.35);
     }
 
     /* Bottom Sheets / Modals */
@@ -861,24 +999,27 @@
 
     .cat-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
     .cat-tile {
       background: var(--surface-2);
       border: 1.5px solid transparent;
-      border-radius: 16px;
-      padding: 14px 8px;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px;
       cursor: pointer;
-      font-size: 12px; font-weight: 600; color: var(--text);
+      font-size: 13px; font-weight: 600; color: var(--text);
+      text-align: left;
     }
     .cat-tile.selected { border-color: var(--accent); background: var(--surface-3); }
-    .cat-tile .em { font-size: 24px; }
+    .cat-tile .em { font-size: 19px; flex-shrink: 0; line-height: 1; }
+    .cat-tile span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cat-tile.add-new {
       border: 1.5px dashed rgba(255, 255, 255, 0.22);
       background: transparent;
       color: var(--text-2);
+      justify-content: center;
     }
 
     .form-field { margin-bottom: 12px; }
@@ -969,16 +1110,10 @@
 
       <div class="amount-block">
         <div class="amount-row">
-          <button class="currency-toggle" id="currencyBtn" onclick="toggleCurrency()">GBP <span class="chev">▾</span></button>
+          <button class="currency-toggle" id="currencyBtn" onclick="openCurrencyPicker()">£ GBP <span class="chev">▾</span></button>
           <div class="amount-display num zero" id="amountDisplay">0</div>
         </div>
         <div class="calc-preview num" id="calcPreview"></div>
-        <div class="rate-bar" id="rateBar">
-          <span>1 TWD =</span>
-          <input type="number" step="0.0001" class="rate-input num" id="rateInput" value="0.0245" onchange="saveRate()" />
-          <span>GBP</span>
-          <span id="gbpPreview" class="num">(≈ £0.00)</span>
-        </div>
       </div>
 
       <div class="date-row">
@@ -1009,8 +1144,11 @@
           <input type="text" class="ledger-val input-field" id="nameInput" placeholder="點擊編輯" />
         </div>
         <div class="ledger-row">
-          <span class="ledger-label">備註</span>
-          <input type="text" class="ledger-val input-field" id="noteInput" placeholder="點擊編輯（選填）" />
+          <span class="ledger-label">重複</span>
+          <button class="ledger-val" id="repeatPickerBtn" onclick="openRepeatPicker()">
+            <span class="row-text" id="repeatValText" style="color:var(--text-3);">永不</span>
+            <span class="ledger-chev">›</span>
+          </button>
         </div>
 
         <!-- Shared Mode Hairline Split Rows -->
@@ -1066,16 +1204,43 @@
       </div>
     </main>
 
+    <!-- ================= TAB: HISTORY (交易明細) ================= -->
+    <main class="view" id="view-history">
+      <div class="period-header">
+        <h1 class="page-h1">交易明細</h1>
+        <span id="txCountBadge" style="font-size:13px; color:var(--text-2); font-weight:600;">0 筆</span>
+      </div>
+      <div class="curr-pills" id="historyCurrPills"></div>
+
+      <div class="card" id="recurringCard" style="display:none;">
+        <div class="card-title">
+          <span>固定重複項目（左滑可停止）</span>
+          <span id="recurringCountBadge" style="font-size:12px;">0 筆</span>
+        </div>
+        <div id="recurringList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>紀錄列表（左滑刪除）</span>
+          <span id="historyPeriodSummary" class="num" style="color:var(--text);"></span>
+        </div>
+        <div id="txList"></div>
+      </div>
+    </main>
+
     <!-- ================= TAB 2: INSIGHTS & BUDGETS ================= -->
     <main class="view" id="view-stats">
       <div class="period-header">
-        <h1 class="page-h1" id="statsTitle">統計與預算</h1>
+        <h1 class="page-h1" id="statsTitle">Insights</h1>
         <div class="seg">
-          <button class="active" id="perWeek" onclick="setPeriod('week')">每週</button>
-          <button id="perMonth" onclick="setPeriod('month')">每月</button>
-          <button id="perYear" onclick="setPeriod('year')">每年</button>
+          <button class="active" id="perWeek" onclick="setPeriod('week')">Weekly</button>
+          <button id="perMonth" onclick="setPeriod('month')">Monthly</button>
+          <button id="perYear" onclick="setPeriod('year')">Yearly</button>
         </div>
       </div>
+
+      <div class="curr-pills" id="statsCurrPills"></div>
 
       <!-- Shared Settlement Banner -->
       <div class="debt-banner" id="debtBanner">
@@ -1093,8 +1258,11 @@
           <span class="num" id="periodSpentTag" style="color:var(--text);">本期 £0.00</span>
         </div>
         <div class="income-inline">
-          <label for="monthlyIncomeInput">稅後月收入 / 共同基準 (GBP)</label>
-          <input type="number" step="10" class="inline-num-input num" id="monthlyIncomeInput" onchange="onIncomeChange(this.value)" />
+          <label for="monthlyIncomeInput">稅後月收入</label>
+          <div class="income-input-wrap">
+            <span class="income-curr-sym" id="incomeCurrSym">£</span>
+            <input type="number" inputmode="decimal" step="any" class="inline-num-input num" id="monthlyIncomeInput" onchange="onIncomeChange(this.value)" />
+          </div>
         </div>
         <div class="forecast-grid">
           <div class="kpi-box">
@@ -1110,7 +1278,7 @@
             <div class="kpi-val num" id="kpiSavingsAmt">£0.00</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">本期日均支出 (£/day)</div>
+            <div class="kpi-label" id="dailyAvgLabel">本期日均支出 (£/day)</div>
             <div class="kpi-val num" id="kpiDailyAvg">£0.00</div>
           </div>
         </div>
@@ -1133,29 +1301,23 @@
       <div class="card">
         <div class="card-title" style="gap:8px;">
           <span id="catBudgetHeader" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">分類預算設定</span>
-          <button onclick="saveAllBudgetsToCloud()" style="border:none; background:var(--accent); color:var(--accent-text); border-radius:999px; padding:5px 11px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0;">同步預算</button>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button onclick="saveAllBudgetsToCloud()" style="border:none; background:var(--accent); color:var(--accent-text); border-radius:999px; padding:5px 11px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;">同步預算</button>
+            <button type="button" class="cat-add-icon-btn" onclick="openModal('addCatModal')" aria-label="新增分類" title="新增分類">＋</button>
+          </div>
         </div>
         <div class="cat-budget-grid" id="catBudgetGrid"></div>
-      </div>
-
-      <!-- Recent Transactions -->
-      <div class="card">
-        <div class="card-title">
-          <span>本期交易明細</span>
-          <span id="txCountBadge" style="font-size:12px;">0 筆</span>
-        </div>
-        <div id="txList"></div>
       </div>
     </main>
 
     <!-- ================= TAB 3: WALLET ================= -->
     <main class="view" id="view-wallet">
       <div class="net-hero">
-        <div class="net-label">總淨資產 Net Assets (GBP 折算)</div>
+        <div class="net-label">總資產 Assets（依幣別分開計算）</div>
         <div class="net-val-row">
           <div class="net-val num" id="netAssetsVal">£0.00</div>
-          <button class="icon-btn" onclick="togglePrivacy()" id="privacyBtn" title="隱藏金額">👁️</button>
         </div>
+        <div class="net-multi" id="netMultiBadges"></div>
       </div>
 
       <div class="card">
@@ -1163,21 +1325,22 @@
           <div class="kpi-box">
             <div class="kpi-label">可用資金 Disposable</div>
             <div class="kpi-val num pos" id="walletDisposable">£0.00</div>
+            <div class="wallet-sub-lines" id="walletDisposableExtra"></div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">當期卡費 Credit Debt</div>
-            <div class="kpi-val num neg" id="walletDebt">£0.00</div>
+            <div class="kpi-label">每月總存錢趨勢</div>
+            <div id="walletSavingsChart"></div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>銀行與現金 Cash & Bank</span></div>
+        <div class="card-title"><span>銀行與現金 Cash & Bank</span><span style="font-size:11px; color:var(--text-3);">點擊編輯 · 左滑刪除</span></div>
         <div id="bankList"></div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>信用卡 Credit Cards</span></div>
+        <div class="card-title"><span>信用卡 Credit Cards</span><span style="font-size:11px; color:var(--text-3);">點擊編輯 · 左滑刪除</span></div>
         <div id="creditList"></div>
       </div>
 
@@ -1187,19 +1350,22 @@
       </div>
     </main>
 
-    <!-- Bottom Slim Capsule Tab Bar (anchored inside .app flex shell) -->
+    <!-- Bottom Navigation: 3-Tab Capsule (明細 / 統計 / 錢包) + Standalone Yellow + FAB -->
     <div class="tabbar-wrap">
       <nav class="tabbar">
-        <button class="tab-btn active" id="tab-add" onclick="switchTab('add')" aria-label="記帳">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        <button class="tab-btn" id="tab-history" onclick="switchTab('history')" aria-label="交易明細">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
         </button>
-        <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')" aria-label="統計">
+        <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')" aria-label="Insights">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
         </button>
         <button class="tab-btn" id="tab-wallet" onclick="switchTab('wallet')" aria-label="錢包">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
         </button>
       </nav>
+      <button class="fab-add active" id="tab-add" onclick="switchTab('add')" aria-label="記帳">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+      </button>
     </div>
   </div>
 
@@ -1235,12 +1401,12 @@
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div class="form-field">
-          <label>每月預算 (GBP)</label>
-          <input type="number" id="newCatMonthly" placeholder="40" value="40" />
+          <label>每月預算</label>
+          <input type="number" inputmode="decimal" step="any" id="newCatMonthly" placeholder="40" value="40" />
         </div>
         <div class="form-field">
-          <label>每週預算 (GBP)</label>
-          <input type="number" id="newCatWeekly" placeholder="10" value="10" />
+          <label>每週預算</label>
+          <input type="number" inputmode="decimal" step="any" id="newCatWeekly" placeholder="10" value="10" />
         </div>
       </div>
       <button class="btn-primary" onclick="confirmAddCategory()">儲存並同步分類</button>
@@ -1307,6 +1473,24 @@
     </div>
   </div>
 
+  <!-- Currency Picker Modal -->
+  <div class="sheet-backdrop" id="currencyModal" onclick="backdropClose(event,'currencyModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">選擇幣別</h3>
+      <div id="currencyPickerList"></div>
+    </div>
+  </div>
+
+  <!-- Repeat Picker Modal (iPhone Calendar style) -->
+  <div class="sheet-backdrop" id="repeatModal" onclick="backdropClose(event,'repeatModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">重複頻率 Repeat</h3>
+      <div id="repeatPickerList"></div>
+    </div>
+  </div>
+
   <!-- Add Wallet Modal -->
   <div class="sheet-backdrop" id="addWalletModal" onclick="backdropClose(event,'addWalletModal')">
     <div class="sheet">
@@ -1315,6 +1499,11 @@
       <div class="form-field">
         <label>帳戶名稱</label>
         <input type="text" id="newWalletName" placeholder="例如：Monzo、Revolut、台幣現金" />
+      </div>
+      <div class="form-field">
+        <label>選擇或輸入 Emoji</label>
+        <input type="text" id="newWalletEmoji" value="🏦" />
+        <div class="emoji-picker" id="newWalletEmojiList"></div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div class="form-field">
@@ -1327,16 +1516,64 @@
         <div class="form-field">
           <label>幣別</label>
           <select id="newWalletCurr">
-            <option value="GBP">GBP (£)</option>
-            <option value="TWD">TWD (NT$)</option>
+            <option value="GBP">£ GBP</option>
+            <option value="TWD">NT$ TWD</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="JPY">¥ JPY</option>
           </select>
         </div>
       </div>
       <div class="form-field">
-        <label>初始餘額 / 目前卡費</label>
-        <input type="number" id="newWalletBal" value="0" />
+        <label>初始餘額</label>
+        <input type="number" inputmode="decimal" step="any" id="newWalletBal" value="0" />
       </div>
       <button class="btn-primary" onclick="confirmAddWallet()">新增帳戶並同步</button>
+    </div>
+  </div>
+
+  <!-- Edit Wallet Modal -->
+  <div class="sheet-backdrop" id="editWalletModal" onclick="backdropClose(event,'editWalletModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">編輯帳戶</h3>
+      <input type="hidden" id="editWalletOrigName" />
+      <div class="form-field">
+        <label>帳戶名稱</label>
+        <input type="text" id="editWalletName" />
+      </div>
+      <div class="form-field">
+        <label>選擇或輸入 Emoji</label>
+        <input type="text" id="editWalletEmoji" />
+        <div class="emoji-picker" id="editWalletEmojiList"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>帳戶類型</label>
+          <select id="editWalletType">
+            <option value="銀行/現金">銀行/現金</option>
+            <option value="信用卡">信用卡</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>幣別</label>
+          <select id="editWalletCurr">
+            <option value="GBP">£ GBP</option>
+            <option value="TWD">NT$ TWD</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="JPY">¥ JPY</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>目前餘額（直接修改）</label>
+        <input type="number" inputmode="decimal" step="any" id="editWalletBal" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+        <button type="button" class="btn-secondary" style="color:var(--red); border-color:rgba(255,69,58,0.35);" onclick="deleteEditingWallet()">刪除帳戶</button>
+        <button type="button" class="btn-primary" onclick="confirmEditWallet()">儲存變更</button>
+      </div>
     </div>
   </div>
 
@@ -1360,10 +1597,6 @@
           <option value="共同帳戶">共同帳戶／共同基金（純記共同花費與預算）</option>
         </select>
       </div>
-      <div class="form-field">
-        <label>預設 TWD → GBP 匯率（1 TWD 折合英鎊）</label>
-        <input type="number" step="0.0001" id="cfgRate" value="0.0245" />
-      </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <button class="btn-secondary" onclick="pullFromCloud()">從試算表拉取最新</button>
         <button class="btn-primary" onclick="saveSettings()">儲存設定</button>
@@ -1378,7 +1611,7 @@
         <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
       </div>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span style="font-size:12px; color:var(--text-3);">介面版本 · v9</span>
+        <span style="font-size:12px; color:var(--text-3);">介面版本 · v10</span>
         <button type="button" onclick="forceAppUpdate()" style="border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-2); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">檢查並更新介面</button>
       </div>
     </div>
@@ -1390,18 +1623,55 @@
     // ================= 預設資料結構 =================
     const PALETTE = ['#F5F5F7','#0A84FF','#30D158','#FF9F0A','#BF5AF2','#FF453A','#64D2FF','#FF375F','#98989D','#40C8E0'];
     const EMOJI_LIST = ['✈️','🏋️','🐶','🎁','🩺','📚','🧴','🧺','🍷','🎮','🎧','💡'];
+    const WALLET_EMOJI_LIST = ['🏦','💳','💷','💵','💴','💶','💰','🪙','📱','🏛️','💼','👛'];
+    const CURRENCIES = [
+      { code: 'GBP', symbol: '£', name: '英鎊' },
+      { code: 'TWD', symbol: 'NT$', name: '新台幣' },
+      { code: 'USD', symbol: '$', name: '美元' },
+      { code: 'EUR', symbol: '€', name: '歐元' },
+      { code: 'JPY', symbol: '¥', name: '日圓' }
+    ];
+    const REPEAT_OPTIONS = [
+      { value: 'none', label: '永不', sub: '單次記錄' },
+      { value: 'daily', label: 'Every Day', sub: '每天自動扣款' },
+      { value: 'weekly', label: 'Every Week', sub: '每週自動扣款' },
+      { value: 'monthly', label: 'Every Month', sub: '每月自動扣款' },
+      { value: 'yearly', label: 'Every Year', sub: '每年自動扣款' }
+    ];
+
+    function currSym(code) {
+      const c = CURRENCIES.find(x => x.code === code);
+      return c ? c.symbol : (code ? code + ' ' : '£');
+    }
+    function currDecimals(code) {
+      return (code === 'TWD' || code === 'JPY') ? 0 : 2;
+    }
+    function fmtMoney(val, curr = 'GBP', forceDecimals) {
+      const n = Number(val) || 0;
+      const dec = forceDecimals !== undefined ? forceDecimals : (currDecimals(curr) === 0 && Number.isInteger(n) ? 0 : (currDecimals(curr) === 0 ? 0 : 2));
+      const sign = n < 0 ? '-' : '';
+      return `${sign}${currSym(curr)}${Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+    }
+    function txAmt(t) {
+      const a = Number(t.amount);
+      if (!isNaN(a) && a !== 0) return a;
+      return Number(t.gbpAmount) || 0;
+    }
+    function txCurr(t) {
+      return (t && t.currency) ? t.currency : 'GBP';
+    }
 
     const DEFAULT_STATE = {
       scope: 'personal', // 'personal' | 'shared'
       tab: 'add',
       period: 'month',   // 'week' | 'month' | 'year'
       chartMode: 'donut',
-      hideBalance: false,
+      statsCurrency: 'GBP',
+      historyCurrency: 'ALL',
       settings: {
         apiUrl: '',
         token: 'london2027_secret',
         sharedMode: '拆帳代墊', // '拆帳代墊' | '共同帳戶'
-        twdToGbp: 0.0245,
         personalIncome: 2093.3,
         sharedIncome: 3000,
         lastSyncAt: ''
@@ -1419,11 +1689,11 @@
           { name: '其他雜支', emoji: '📦', expenseType: '變動支出', monthlyBudget: 15, weeklyBudget: 5 }
         ],
         wallets: [
-          { name: '英國銀行帳戶', type: '銀行/現金', currency: 'GBP', initialBalance: 4500 },
-          { name: '現金 (GBP)', type: '銀行/現金', currency: 'GBP', initialBalance: 100 },
-          { name: '永豐大戶', type: '銀行/現金', currency: 'TWD', initialBalance: 0 },
-          { name: 'CUBE 信用卡', type: '信用卡', currency: 'TWD', initialBalance: 0 },
-          { name: '匯豐旅人卡', type: '信用卡', currency: 'TWD', initialBalance: 0 }
+          { name: '英國銀行帳戶', emoji: '🏦', type: '銀行/現金', currency: 'GBP', initialBalance: 4500 },
+          { name: '現金 (GBP)', emoji: '💷', type: '銀行/現金', currency: 'GBP', initialBalance: 100 },
+          { name: '永豐大戶', emoji: '🏦', type: '銀行/現金', currency: 'TWD', initialBalance: 0 },
+          { name: 'CUBE 信用卡', emoji: '💳', type: '信用卡', currency: 'TWD', initialBalance: 0 },
+          { name: '匯豐旅人卡', emoji: '💳', type: '信用卡', currency: 'TWD', initialBalance: 0 }
         ],
         transactions: [
           { id: 'TX-DEMO-001', date: todayStr(), txType: '支出', expenseType: '固定支出', category: '房租', title: 'Hoxton St 短租房租', currency: 'GBP', amount: 1250, rate: 1, gbpAmount: 1250, wallet: '英國銀行帳戶', nature: '實際支出', note: '範例資料' },
@@ -1447,6 +1717,7 @@
           { id: 'STX-DEMO-002', date: todayStr(), txType: '支出', expenseType: '變動支出', category: '超市食材採買', title: 'Waitrose 採買', currency: 'GBP', amount: 68, rate: 1, gbpAmount: 68, paidBy: '阿綾', splitMode: '拆帳代墊', jamesRatio: 50, weiRatio: 50, jamesOwe: 34, weiOwe: 34, wallet: '對方墊付', nature: '實際支出', note: '範例資料' }
         ]
       },
+      recurring: [], // 固定重複扣款規則
       queue: [] // 離線待補傳佇列
     };
 
@@ -1463,6 +1734,7 @@
       category: '超市食材採買',
       wallet: '英國銀行帳戶',
       toWallet: 'CUBE 信用卡',
+      repeat: 'none',
       paidBy: '翔崽子',
       jamesRatio: 50,
       weiRatio: 50
@@ -1532,6 +1804,9 @@
       merged.personal = Object.assign({}, base.personal, parsed.personal || {});
       merged.shared = Object.assign({}, base.shared, parsed.shared || {});
       if (!Array.isArray(merged.queue)) merged.queue = [];
+      if (!Array.isArray(merged.recurring)) merged.recurring = [];
+      if (!merged.statsCurrency) merged.statsCurrency = 'GBP';
+      if (!merged.historyCurrency) merged.historyCurrency = 'ALL';
       return merged;
     }
 
@@ -1592,8 +1867,9 @@
 
       document.getElementById('dateInput').value = todayStr();
       updateDateLabel();
-      document.getElementById('rateInput').value = state.settings.twdToGbp;
       renderEmojiSuggestions();
+      renderWalletEmojiPickers();
+      processRecurringRules();
       renderAll();
       if ('serviceWorker' in navigator) {
         initServiceWorkerAutoUpdate();
@@ -1634,9 +1910,12 @@
 
       // iOS 主畫面 PWA 從背景切回前景時，主動檢查新版並補傳離線佇列
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && navigator.onLine) {
-          if (swRegRef) swRegRef.update().catch(() => {});
-          if (state.queue.length > 0) flushQueue(false);
+        if (document.visibilityState === 'visible') {
+          processRecurringRules();
+          if (navigator.onLine) {
+            if (swRegRef) swRegRef.update().catch(() => {});
+            if (state.queue.length > 0) flushQueue(false);
+          }
         }
       });
       window.addEventListener('pageshow', (e) => {
@@ -1681,7 +1960,6 @@
         document.getElementById('cfgApiUrl').value = state.settings.apiUrl || '';
         document.getElementById('cfgToken').value = state.settings.token || '';
         document.getElementById('cfgSharedMode').value = state.settings.sharedMode || '拆帳代墊';
-        document.getElementById('cfgRate').value = state.settings.twdToGbp || 0.0245;
         renderBackupStatus();
       }
       document.getElementById(id).classList.add('show');
@@ -1704,9 +1982,11 @@
 
     function switchTab(tab) {
       state.tab = tab;
-      ['add', 'stats', 'wallet'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('active', t === tab);
-        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      ['add', 'history', 'stats', 'wallet'].forEach(t => {
+        const vEl = document.getElementById('view-' + t);
+        const tEl = document.getElementById('tab-' + t);
+        if (vEl) vEl.classList.toggle('active', t === tab);
+        if (tEl) tEl.classList.toggle('active', t === tab);
       });
       renderAll();
     }
@@ -1729,6 +2009,7 @@
         barBtn.classList.toggle('active', state.chartMode === 'bar');
       }
       renderAddView();
+      renderHistoryView();
       renderStatsView();
       renderWalletView();
       updateSyncUI();
@@ -1743,18 +2024,116 @@
       renderAddView();
     }
 
-    function toggleCurrency() {
-      draft.currency = draft.currency === 'GBP' ? 'TWD' : 'GBP';
+    function openCurrencyPicker() {
+      const list = document.getElementById('currencyPickerList');
+      list.innerHTML = CURRENCIES.map(c => `
+        <div class="wallet-row" style="cursor:pointer;" onclick="selectCurrency('${c.code}')">
+          <div class="wallet-left">
+            <div class="wallet-icon" style="font-weight:700; font-size:15px;">${c.symbol}</div>
+            <div>
+              <div class="wallet-name">${c.code}</div>
+              <div class="wallet-sub">${c.name}</div>
+            </div>
+          </div>
+          <span style="color:var(--amber); font-size:13px; font-weight:600;">${draft.currency === c.code ? '已選' : ''}</span>
+        </div>
+      `).join('');
+      openModal('currencyModal');
+    }
+
+    function selectCurrency(code) {
+      draft.currency = code;
+      closeModal('currencyModal');
       renderAddView();
     }
 
-    function saveRate() {
-      const v = parseFloat(document.getElementById('rateInput').value);
-      if (v > 0) {
-        state.settings.twdToGbp = v;
-        saveState();
-        renderAddView();
+    function openRepeatPicker() {
+      const list = document.getElementById('repeatPickerList');
+      list.innerHTML = REPEAT_OPTIONS.map(r => `
+        <div class="wallet-row" style="cursor:pointer;" onclick="selectRepeat('${r.value}')">
+          <div class="wallet-left">
+            <div class="wallet-icon" style="font-size:16px;">${r.value === 'none' ? '—' : '🔁'}</div>
+            <div>
+              <div class="wallet-name">${r.label}</div>
+              <div class="wallet-sub">${r.sub}</div>
+            </div>
+          </div>
+          <span style="color:var(--amber); font-size:13px; font-weight:600;">${draft.repeat === r.value ? '已選' : ''}</span>
+        </div>
+      `).join('');
+      openModal('repeatModal');
+    }
+
+    function selectRepeat(val) {
+      draft.repeat = val;
+      closeModal('repeatModal');
+      renderAddView();
+    }
+
+    function addIntervalDate(dateStr, freq) {
+      const parts = dateStr.split('-').map(Number);
+      let y = parts[0], m = parts[1] - 1, d = parts[2];
+      if (freq === 'daily') {
+        const dt = new Date(Date.UTC(y, m, d + 1));
+        return dt.toISOString().slice(0, 10);
       }
+      if (freq === 'weekly') {
+        const dt = new Date(Date.UTC(y, m, d + 7));
+        return dt.toISOString().slice(0, 10);
+      }
+      if (freq === 'monthly') {
+        m += 1;
+        if (m > 11) { y += 1; m = 0; }
+        const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        const clamped = Math.min(d, lastDay);
+        return new Date(Date.UTC(y, m, clamped)).toISOString().slice(0, 10);
+      }
+      if (freq === 'yearly') {
+        y += 1;
+        const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        const clamped = Math.min(d, lastDay);
+        return new Date(Date.UTC(y, m, clamped)).toISOString().slice(0, 10);
+      }
+      return dateStr;
+    }
+
+    function processRecurringRules() {
+      if (!Array.isArray(state.recurring) || !state.recurring.length) return;
+      const today = todayStr();
+      let generated = 0;
+      state.recurring.forEach(rule => {
+        if (!rule.active || !rule.nextDate || !rule.freq || rule.freq === 'none') return;
+        let guard = 0;
+        while (rule.nextDate <= today && guard < 24) {
+          guard++;
+          const dueDate = rule.nextDate;
+          const txId = `REC-${rule.id}-${dueDate}`;
+          const targetLedger = rule.scope === 'shared' ? state.shared : state.personal;
+          if (!targetLedger.transactions.some(t => t.id === txId)) {
+            const tpl = rule.template || {};
+            const tx = Object.assign({}, tpl, {
+              id: txId,
+              date: dueDate,
+              note: `自動重複 (${(REPEAT_OPTIONS.find(r => r.value === rule.freq) || {}).label || rule.freq})`
+            });
+            targetLedger.transactions.unshift(tx);
+            enqueueOp({ action: 'add_tx', mode: rule.scope || 'personal', data: tx });
+            generated++;
+          }
+          rule.nextDate = addIntervalDate(dueDate, rule.freq);
+        }
+      });
+      if (generated > 0) {
+        saveState();
+        showToast(`已自動記錄 ${generated} 筆固定重複項目`);
+      }
+    }
+
+    function deleteRecurringRule(ruleId) {
+      state.recurring = (state.recurring || []).filter(r => r.id !== ruleId);
+      saveState();
+      renderAll();
+      showToast('已停止此固定重複項目');
     }
 
     function updateDateLabel() {
@@ -1799,9 +2178,10 @@
       const amt = evalRes.ok ? Math.max(0, evalRes.value) : 0;
       const preview = document.getElementById('splitAmtPreview');
       if (amt > 0) {
-        const sym = draft.currency === 'GBP' ? '£' : 'NT$';
-        const jAmt = (amt * draft.jamesRatio / 100).toFixed(draft.currency === 'GBP' ? 2 : 0);
-        const wAmt = (amt * draft.weiRatio / 100).toFixed(draft.currency === 'GBP' ? 2 : 0);
+        const sym = currSym(draft.currency);
+        const dec = currDecimals(draft.currency);
+        const jAmt = (amt * draft.jamesRatio / 100).toFixed(dec);
+        const wAmt = (amt * draft.weiRatio / 100).toFixed(dec);
         preview.textContent = `阿綾 ${sym}${wAmt} ／ 翔崽子 ${sym}${jAmt}`;
       } else {
         preview.textContent = '輸入金額後可即時試算分攤';
@@ -1911,9 +2291,8 @@
     }
 
     function renderAddView() {
-      document.getElementById('currencyBtn').innerHTML = draft.currency === 'GBP'
-        ? 'GBP <span class="chev">▾</span>'
-        : 'TWD <span class="chev">▾</span>';
+      const sym = currSym(draft.currency);
+      document.getElementById('currencyBtn').innerHTML = `${sym} ${draft.currency} <span class="chev">▾</span>`;
       const dispText = draft.amountStr.replace(/-/g, '−');
       const dispEl = document.getElementById('amountDisplay');
       dispEl.textContent = dispText;
@@ -1927,9 +2306,7 @@
           previewEl.textContent = '無法除以 0';
           previewEl.className = 'calc-preview show num err';
         } else if (evalRes.ok) {
-          const sym = draft.currency === 'GBP' ? '£' : 'NT$';
-          const formatted = draft.currency === 'GBP' ? evalRes.value.toFixed(2) : Math.round(evalRes.value * 100) / 100;
-          previewEl.textContent = `= ${sym}${formatted}`;
+          previewEl.textContent = `= ${fmtMoney(evalRes.value, draft.currency)}`;
           previewEl.className = 'calc-preview show num';
         } else {
           previewEl.textContent = '';
@@ -1940,15 +2317,15 @@
         previewEl.className = 'calc-preview num';
       }
 
-      const rateBar = document.getElementById('rateBar');
-      rateBar.classList.toggle('show', draft.currency === 'TWD');
-      if (draft.currency === 'TWD') {
-        const amt = evalRes.ok ? Math.max(0, evalRes.value) : 0;
-        const gbp = amt * (state.settings.twdToGbp || 0.0245);
-        document.getElementById('gbpPreview').textContent = `(≈ £${gbp.toFixed(2)})`;
-      }
-
       updateDateLabel();
+
+      // Repeat row
+      const repObj = REPEAT_OPTIONS.find(r => r.value === draft.repeat) || REPEAT_OPTIONS[0];
+      const repEl = document.getElementById('repeatValText');
+      if (repEl) {
+        repEl.textContent = repObj.label;
+        repEl.style.color = draft.repeat === 'none' ? 'var(--text-3)' : 'var(--amber)';
+      }
 
       // 共用分帳列（不寫死：依設定模式顯示）
       const showSplit = state.scope === 'shared' && draft.txType === '支出';
@@ -1990,7 +2367,7 @@
       const wBtn = document.getElementById('walletPickerBtn');
       const wText = wBtn.querySelector('.row-text');
       const wObj = state.personal.wallets.find(w => w.name === draft.wallet);
-      const wIcon = wObj ? (wObj.type === '信用卡' ? '💳' : '🏦') : '👛';
+      const wIcon = wObj ? (wObj.emoji || (wObj.type === '信用卡' ? '💳' : '🏦')) : '👛';
       wText.textContent = `${wIcon} ${draft.wallet}`;
     }
 
@@ -2062,10 +2439,10 @@
       list.innerHTML = wallets.map(w => `
         <div class="wallet-row" style="cursor:pointer;" onclick="selectWallet('${w.name.replace(/'/g,"\\'")}')">
           <div class="wallet-left">
-            <div class="wallet-icon">${w.type === '信用卡' ? '💳' : '🏦'}</div>
+            <div class="wallet-icon">${w.emoji || (w.type === '信用卡' ? '💳' : '🏦')}</div>
             <div>
               <div class="wallet-name">${w.name}</div>
-              <div class="wallet-sub">${w.type} · ${w.currency}</div>
+              <div class="wallet-sub">${w.type} · ${currSym(w.currency)} ${w.currency}</div>
             </div>
           </div>
           <span style="color:var(--blue); font-size:13px; font-weight:600;">${(isTarget ? draft.toWallet : draft.wallet) === w.name ? '已選' : ''}</span>
@@ -2091,9 +2468,10 @@
 
       const date = document.getElementById('dateInput').value || todayStr();
       const nameVal = (document.getElementById('nameInput')?.value || '').trim();
-      const note = document.getElementById('noteInput').value.trim();
-      const rate = draft.currency === 'GBP' ? 1 : (state.settings.twdToGbp || 0.0245);
-      const gbpAmount = Math.round(amount * rate * 100) / 100;
+      const repObj = REPEAT_OPTIONS.find(r => r.value === draft.repeat) || REPEAT_OPTIONS[0];
+      const note = draft.repeat !== 'none' ? `重複: ${repObj.label}` : '';
+      const rate = 1;
+      const gbpAmount = amount;
       const catObj = getActiveData().categories.find(c => c.name === draft.category);
       const txId = (state.scope === 'shared' ? 'STX-' : 'TX-') + Date.now() + '-' + Math.floor(Math.random()*900+100);
 
@@ -2103,7 +2481,7 @@
         txType: draft.txType,
         expenseType: draft.txType === '支出' ? (catObj ? catObj.expenseType : '變動支出') : '非支出',
         category: draft.txType === '轉帳' ? '帳戶轉帳' : (draft.txType === '收入' ? '收入入帳' : draft.category),
-        title: nameVal || note || (draft.txType === '轉帳' ? `${draft.wallet} ➔ ${draft.toWallet}` : (draft.txType === '收入' ? '收入入帳' : draft.category)),
+        title: nameVal || (draft.txType === '轉帳' ? `${draft.wallet} ➔ ${draft.toWallet}` : (draft.txType === '收入' ? '收入入帳' : draft.category)),
         currency: draft.currency,
         amount,
         rate,
@@ -2120,22 +2498,51 @@
         tx.splitMode = splitMode;
         tx.jamesRatio = splitMode === '拆帳代墊' ? draft.jamesRatio : 0;
         tx.weiRatio = splitMode === '拆帳代墊' ? draft.weiRatio : 0;
-        tx.jamesOwe = splitMode === '拆帳代墊' ? Math.round(gbpAmount * (draft.jamesRatio / 100) * 100) / 100 : 0;
-        tx.weiOwe = splitMode === '拆帳代墊' ? Math.round(gbpAmount * (draft.weiRatio / 100) * 100) / 100 : 0;
+        tx.jamesOwe = splitMode === '拆帳代墊' ? Math.round(amount * (draft.jamesRatio / 100) * 100) / 100 : 0;
+        tx.weiOwe = splitMode === '拆帳代墊' ? Math.round(amount * (draft.weiRatio / 100) * 100) / 100 : 0;
       }
 
       getActiveData().transactions.unshift(tx);
       enqueueOp({ action: 'add_tx', mode: state.scope, data: tx });
 
+      // 若設定了重複頻率，建立自動重複規則（從下一個週期起自動扣款）
+      if (draft.repeat !== 'none') {
+        const tpl = Object.assign({}, tx);
+        delete tpl.id;
+        delete tpl.date;
+        state.recurring.push({
+          id: 'R' + Date.now(),
+          scope: state.scope,
+          freq: draft.repeat,
+          nextDate: addIntervalDate(date, draft.repeat),
+          template: tpl,
+          active: true
+        });
+      }
+
+      const savedCurr = draft.currency;
+      const savedRep = draft.repeat;
       draft.amountStr = '0';
+      draft.repeat = 'none';
       if (document.getElementById('nameInput')) document.getElementById('nameInput').value = '';
-      document.getElementById('noteInput').value = '';
       saveState();
       renderAll();
-      showToast(`已記錄 £${gbpAmount.toFixed(2)}${navigator.onLine ? '' : '（離線暫存）'}`);
+      showToast(`已記錄 ${fmtMoney(amount, savedCurr)}${savedRep !== 'none' ? '（已設為固定重複）' : ''}${navigator.onLine ? '' : '（離線暫存）'}`);
     }
 
-    // ================= TAB 2: STATS & BUDGETS =================
+    // ================= TAB 2: STATS & BUDGETS (INSIGHTS) =================
+    function setStatsCurrency(code) {
+      state.statsCurrency = code;
+      saveState();
+      renderStatsView();
+    }
+
+    function setHistoryCurrency(code) {
+      state.historyCurrency = code;
+      saveState();
+      renderHistoryView();
+    }
+
     function setPeriod(p) {
       state.period = p;
       ['week', 'month', 'year'].forEach(k => {
@@ -2180,44 +2587,59 @@
 
     function renderStatsView() {
       const data = getActiveData();
-      document.getElementById('statsTitle').textContent = state.scope === 'shared' ? '共用統計與預算' : '統計與預算';
+      const curr = state.statsCurrency || 'GBP';
+      const sym = currSym(curr);
+      document.getElementById('statsTitle').textContent = 'Insights';
 
-      // Shared Debt Settlement Banner
+      // Currency selector pills (separate accounting per currency, never mixed)
+      const statsPillsEl = document.getElementById('statsCurrPills');
+      if (statsPillsEl) {
+        statsPillsEl.innerHTML = CURRENCIES.map(c => `
+          <button type="button" class="curr-pill ${c.code === curr ? 'active' : ''}" onclick="setStatsCurrency('${c.code}')">${c.symbol} ${c.code}</button>
+        `).join('');
+      }
+
+      // Filter strictly by selected currency
+      const currTxs = data.transactions.filter(t => txCurr(t) === curr);
+
+      // Shared Debt Settlement Banner (strictly in selected currency)
       const debtBanner = document.getElementById('debtBanner');
       if (state.scope === 'shared' && state.settings.sharedMode === '拆帳代墊') {
         debtBanner.classList.add('show');
         let jPaid = 0, jOwe = 0, jSettle = 0, wPaid = 0, wOwe = 0, wSettle = 0;
-        data.transactions.forEach(t => {
+        currTxs.forEach(t => {
+          const amt = txAmt(t);
           if (t.txType === '結清轉帳') {
-            if (t.paidBy === '翔崽子') jSettle += t.gbpAmount;
-            if (t.paidBy === '阿綾') wSettle += t.gbpAmount;
+            if (t.paidBy === '翔崽子') jSettle += amt;
+            if (t.paidBy === '阿綾') wSettle += amt;
           } else if (t.splitMode === '拆帳代墊' && t.nature === '實際支出') {
-            if (t.paidBy === '翔崽子') jPaid += t.gbpAmount;
-            if (t.paidBy === '阿綾') wPaid += t.gbpAmount;
-            jOwe += (t.jamesOwe || 0);
-            wOwe += (t.weiOwe || 0);
+            if (t.paidBy === '翔崽子') jPaid += amt;
+            if (t.paidBy === '阿綾') wPaid += amt;
+            jOwe += Math.round(amt * ((Number(t.jamesRatio) || 0) / 100) * 100) / 100;
+            wOwe += Math.round(amt * ((Number(t.weiRatio) || 0) / 100) * 100) / 100;
           }
         });
         const jNet = Math.round((jPaid - jOwe + jSettle - wSettle) * 100) / 100;
         const wNet = -jNet;
         document.getElementById('debtNetSummary').textContent =
-          `Net Balances · 翔崽子 ${jNet >= 0 ? '+' : '-'}£${Math.abs(jNet).toFixed(2)} ｜ 阿綾 ${wNet >= 0 ? '+' : '-'}£${Math.abs(wNet).toFixed(2)}`;
+          `Net Balances (${curr}) · 翔崽子 ${jNet >= 0 ? '+' : '-'}${fmtMoney(Math.abs(jNet), curr)} ｜ 阿綾 ${wNet >= 0 ? '+' : '-'}${fmtMoney(Math.abs(wNet), curr)}`;
         const rel = Math.abs(jNet) < 0.01
-          ? '目前已結清 £0.00'
-          : (jNet > 0 ? `阿綾 需支付 £${jNet.toFixed(2)} 給 翔崽子` : `翔崽子 需支付 £${Math.abs(jNet).toFixed(2)} 給 阿綾`);
+          ? `目前已結清 ${fmtMoney(0, curr)}`
+          : (jNet > 0 ? `阿綾 需支付 ${fmtMoney(jNet, curr)} 給 翔崽子` : `翔崽子 需支付 ${fmtMoney(Math.abs(jNet), curr)} 給 阿綾`);
         document.getElementById('debtRelationText').textContent = rel;
         debtBanner.dataset.jnet = jNet;
       } else {
         debtBanner.classList.remove('show');
       }
 
-      // Period filtering
-      const { list, days } = filterPeriodTxs(data.transactions);
+      // Period filtering (strictly selected currency)
+      const { list, days } = filterPeriodTxs(currTxs);
       const expTxs = list.filter(t => t.txType === '支出' && t.nature !== '轉帳(不計入)' && t.nature !== '結清轉帳(不計入)');
-      const totalSpent = expTxs.reduce((s, t) => s + (t.gbpAmount || 0), 0);
+      const totalSpent = expTxs.reduce((s, t) => s + txAmt(t), 0);
 
-      // Monthly Forecast & Savings Calculator (always driven by monthly budgets!)
+      // Monthly Forecast & Savings Calculator
       const monthlyIncome = state.scope === 'shared' ? state.settings.sharedIncome : state.settings.personalIncome;
+      document.getElementById('incomeCurrSym').textContent = sym;
       document.getElementById('monthlyIncomeInput').value = monthlyIncome;
       const totalMonthlyBudget = data.categories.reduce((s, c) => s + (Number(c.monthlyBudget) || 0), 0);
       const totalWeeklyBudget = data.categories.reduce((s, c) => s + (Number(c.weeklyBudget) || 0), 0);
@@ -2225,30 +2647,31 @@
       const estSavingsAmt = Math.max(0, estSurplus);
       const estSavingsRate = monthlyIncome > 0 ? (estSurplus / monthlyIncome) * 100 : 0;
 
-      document.getElementById('periodSpentTag').textContent = `本期 £${totalSpent.toFixed(2)}`;
+      document.getElementById('periodSpentTag').textContent = `本期 ${fmtMoney(totalSpent, curr)}`;
       document.getElementById('surplusLabel').textContent = estSurplus >= 0 ? '每月預估結餘' : '每月預估超支';
       const surEl = document.getElementById('kpiSurplus');
-      surEl.textContent = `${estSurplus >= 0 ? '+' : '-'}£${Math.abs(estSurplus).toFixed(2)}`;
+      surEl.textContent = `${estSurplus >= 0 ? '+' : '-'}${fmtMoney(Math.abs(estSurplus), curr)}`;
       surEl.className = 'kpi-val num ' + (estSurplus >= 0 ? 'pos' : 'neg');
       document.getElementById('kpiSavingsRate').textContent = `${estSavingsRate.toFixed(1)}%`;
-      document.getElementById('kpiSavingsAmt').textContent = `£${estSavingsAmt.toFixed(2)}`;
-      document.getElementById('kpiDailyAvg').textContent = `£${(totalSpent / days).toFixed(2)}`;
+      document.getElementById('kpiSavingsAmt').textContent = fmtMoney(estSavingsAmt, curr);
+      document.getElementById('dailyAvgLabel').textContent = `本期日均支出 (${sym}/day)`;
+      document.getElementById('kpiDailyAvg').textContent = fmtMoney(totalSpent / days, curr);
 
       // Period Budget Target for Gauge
       const periodTarget = state.period === 'week'
         ? (totalWeeklyBudget || totalMonthlyBudget / 4)
         : (state.period === 'year' ? totalMonthlyBudget * 12 : totalMonthlyBudget);
 
-      renderGauge(totalSpent, periodTarget);
+      renderGauge(totalSpent, periodTarget, curr);
 
-      // Category aggregation
+      // Category aggregation (strictly selected currency)
       const byCat = {};
-      expTxs.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.gbpAmount; });
+      expTxs.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + txAmt(t); });
 
-      if (state.chartMode === 'donut') renderDonut(byCat, totalSpent);
+      if (state.chartMode === 'donut') renderDonut(byCat, totalSpent, curr);
       else renderBarChart(expTxs);
 
-      // Category Budget Cards (Editable!)
+      // Category Budget Cards (Editable with numeric-only decimal keyboard!)
       const isWeek = state.period === 'week';
       document.getElementById('catBudgetHeader').textContent = isWeek
         ? '分類每週預算設定'
@@ -2265,19 +2688,15 @@
             <div class="cb-head">
               <span>${c.emoji} ${c.name}</span>
             </div>
-            <div class="cb-spent num">已花 £${spent.toFixed(1)} / £${limit.toFixed(0)}</div>
+            <div class="cb-spent num">已花 ${fmtMoney(spent, curr, currDecimals(curr) === 0 ? 0 : 1)} / ${fmtMoney(limit, curr, 0)}</div>
             <div class="progress-track"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>
             <div class="cb-edit-row">
-              <span>${isWeek ? '週上限 £' : '月上限 £'}</span>
-              <input type="number" step="5" class="cb-input num" value="${editVal}" onchange="updateCatBudget(${idx}, this.value, ${isWeek})" />
+              <span>${isWeek ? '週上限 ' + sym : '月上限 ' + sym}</span>
+              <input type="number" inputmode="decimal" step="any" class="cb-input num" value="${editVal}" onchange="updateCatBudget(${idx}, this.value, ${isWeek})" />
             </div>
           </div>
         `;
       }).join('');
-
-      // Transactions List
-      document.getElementById('txCountBadge').textContent = `${list.length} 筆`;
-      renderTxList(list);
     }
 
     function updateCatBudget(idx, val, isWeek) {
@@ -2305,7 +2724,7 @@
       showToast('已排入同步所有分類預算至試算表');
     }
 
-    function renderGauge(spent, target) {
+    function renderGauge(spent, target, curr = 'GBP') {
       const ratio = target > 0 ? Math.min(1, spent / target) : 0;
       const pct = target > 0 ? Math.round((spent / target) * 100) : 0;
       const rem = target - spent;
@@ -2319,16 +2738,16 @@
           <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="14" stroke-linecap="round"
             stroke-dasharray="${len}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset .4s ease"/>
           <text x="${cx}" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">已使用 ${pct}%</text>
-          <text x="${cx}" y="80" text-anchor="middle" font-size="24" font-weight="700" fill="#F5F5F7" class="num" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? '£' + rem.toFixed(0) : '-£' + Math.abs(rem).toFixed(0)}</text>
+          <text x="${cx}" y="80" text-anchor="middle" font-size="22" font-weight="700" fill="#F5F5F7" class="num" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? fmtMoney(rem, curr, 0) : '-' + fmtMoney(Math.abs(rem), curr, 0)}</text>
           <text x="${cx}" y="98" text-anchor="middle" font-size="11" fill="#8E8E93" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? '本期剩餘預算' : '本期已超支'}</text>
         </svg>
       `;
     }
 
-    function renderDonut(byCat, total) {
+    function renderDonut(byCat, total, curr = 'GBP') {
       const entries = Object.entries(byCat).filter(([,v]) => v > 0).sort((a,b) => b[1] - a[1]);
       if (!entries.length) {
-        document.getElementById('chartContainer').innerHTML = `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:18px 0;">本期尚無支出紀錄</div>`;
+        document.getElementById('chartContainer').innerHTML = `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:18px 0;">本期尚無 ${curr} 支出紀錄</div>`;
         return;
       }
       const r = 46, c = 2 * Math.PI * r;
@@ -2360,7 +2779,7 @@
           <svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0;">
             ${slices}
             <text x="60" y="57" text-anchor="middle" font-size="10" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">TOTAL</text>
-            <text x="60" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F5F7" font-family="PingFang TC, -apple-system, sans-serif">£${total.toFixed(0)}</text>
+            <text x="60" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#F5F5F7" font-family="PingFang TC, -apple-system, sans-serif">${fmtMoney(total, curr, 0)}</text>
           </svg>
           <div class="legend-list">${legend}</div>
         </div>
@@ -2374,20 +2793,20 @@
         expTxs.forEach(t => {
           const dayIdx = (new Date(t.date + 'T00:00:00').getDay() + 6) % 7;
           const lbl = ['一','二','三','四','五','六','日'][dayIdx];
-          buckets[lbl] += t.gbpAmount;
+          buckets[lbl] += txAmt(t);
         });
       } else if (state.period === 'year') {
         for (let m = 1; m <= 12; m++) buckets[m + '月'] = 0;
         expTxs.forEach(t => {
           const m = parseInt(t.date.slice(5,7), 10) + '月';
-          buckets[m] = (buckets[m] || 0) + t.gbpAmount;
+          buckets[m] = (buckets[m] || 0) + txAmt(t);
         });
       } else {
         ['W1','W2','W3','W4','W5'].forEach(w => buckets[w] = 0);
         expTxs.forEach(t => {
           const d = parseInt(t.date.slice(8,10), 10);
           const w = 'W' + Math.min(5, Math.ceil(d / 7));
-          buckets[w] += t.gbpAmount;
+          buckets[w] += txAmt(t);
         });
       }
       const keys = Object.keys(buckets);
@@ -2417,10 +2836,175 @@
       `;
     }
 
+    // ================= iPhone Mail 風格左滑刪除手勢 =================
+    let activeSwipeEl = null;
+    function closeOpenSwipe(exceptEl) {
+      if (activeSwipeEl && activeSwipeEl !== exceptEl) {
+        activeSwipeEl.style.transform = 'translateX(0px)';
+        activeSwipeEl.dataset.open = '0';
+        activeSwipeEl = null;
+      }
+    }
+
+    function initSwipeRows(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('.swipe-content').forEach(el => {
+        let startX = 0, startY = 0, baseX = 0, currentX = 0;
+        let dragging = false, lockedHorizontal = false, moved = false;
+        const MAX_OPEN = -82;
+
+        const onStart = (cx, cy) => {
+          closeOpenSwipe(el);
+          startX = cx; startY = cy;
+          baseX = el.dataset.open === '1' ? MAX_OPEN : 0;
+          currentX = baseX;
+          dragging = true;
+          lockedHorizontal = false;
+          moved = false;
+        };
+        const onMove = (cx, cy, ev) => {
+          if (!dragging) return;
+          const dx = cx - startX;
+          const dy = cy - startY;
+          if (!lockedHorizontal) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            if (Math.abs(dy) > Math.abs(dx)) {
+              dragging = false;
+              return;
+            }
+            lockedHorizontal = true;
+            el.classList.add('dragging');
+          }
+          if (ev && ev.cancelable) ev.preventDefault();
+          moved = true;
+          let next = baseX + dx;
+          if (next > 0) next = next * 0.18;
+          if (next < MAX_OPEN) next = MAX_OPEN + (next - MAX_OPEN) * 0.25;
+          currentX = next;
+          el.style.transform = `translateX(${next}px)`;
+        };
+        const onEnd = () => {
+          if (!dragging && !lockedHorizontal) return;
+          dragging = false;
+          el.classList.remove('dragging');
+          if (currentX < -38) {
+            el.style.transform = `translateX(${MAX_OPEN}px)`;
+            el.dataset.open = '1';
+            activeSwipeEl = el;
+          } else {
+            el.style.transform = 'translateX(0px)';
+            el.dataset.open = '0';
+            if (activeSwipeEl === el) activeSwipeEl = null;
+          }
+          if (moved) {
+            el.dataset.justSwiped = '1';
+            setTimeout(() => { el.dataset.justSwiped = '0'; }, 120);
+          }
+        };
+
+        el.addEventListener('touchstart', e => {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        el.addEventListener('touchmove', e => {
+          if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+        el.addEventListener('touchend', onEnd);
+        el.addEventListener('touchcancel', onEnd);
+
+        // Desktop mouse swipe support
+        el.addEventListener('mousedown', e => {
+          if (e.button !== 0) return;
+          onStart(e.clientX, e.clientY);
+          const mm = ev => onMove(ev.clientX, ev.clientY, ev);
+          const mu = () => {
+            onEnd();
+            window.removeEventListener('mousemove', mm);
+            window.removeEventListener('mouseup', mu);
+          };
+          window.addEventListener('mousemove', mm);
+          window.addEventListener('mouseup', mu);
+        });
+      });
+    }
+
+    // ================= TAB: HISTORY (交易明細) =================
+    function renderHistoryView() {
+      const data = getActiveData();
+      const filterCurr = state.historyCurrency || 'ALL';
+
+      const pillsEl = document.getElementById('historyCurrPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = `<button type="button" class="curr-pill ${filterCurr === 'ALL' ? 'active' : ''}" onclick="setHistoryCurrency('ALL')">全部幣別</button>` +
+          CURRENCIES.map(c => `
+            <button type="button" class="curr-pill ${filterCurr === c.code ? 'active' : ''}" onclick="setHistoryCurrency('${c.code}')">${c.symbol} ${c.code}</button>
+          `).join('');
+      }
+
+      // Active recurring rules for current scope
+      const recCard = document.getElementById('recurringCard');
+      const recList = document.getElementById('recurringList');
+      const scopeRules = (state.recurring || []).filter(r => r.active && (r.scope || 'personal') === state.scope);
+      if (recCard && recList) {
+        if (scopeRules.length > 0) {
+          recCard.style.display = 'block';
+          document.getElementById('recurringCountBadge').textContent = `${scopeRules.length} 筆`;
+          recList.innerHTML = scopeRules.map(r => {
+            const tpl = r.template || {};
+            const freqLbl = (REPEAT_OPTIONS.find(x => x.value === r.freq) || {}).label || r.freq;
+            return `
+              <div class="swipe-wrap">
+                <div class="swipe-actions">
+                  <button type="button" class="swipe-del-btn" onclick="deleteRecurringRule('${r.id}')">停止</button>
+                </div>
+                <div class="swipe-content">
+                  <div class="tx-item" style="border-bottom:none;">
+                    <div class="tx-left">
+                      <div class="tx-ico">🔁</div>
+                      <div style="min-width:0;">
+                        <div class="tx-name">${tpl.title || tpl.category || '固定項目'}</div>
+                        <div class="tx-meta">${freqLbl} · 下次 ${r.nextDate}</div>
+                      </div>
+                    </div>
+                    <div class="tx-right">
+                      <div class="tx-amt num">${fmtMoney(txAmt(tpl), txCurr(tpl))}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          initSwipeRows(recList);
+        } else {
+          recCard.style.display = 'none';
+        }
+      }
+
+      const list = filterCurr === 'ALL'
+        ? data.transactions
+        : data.transactions.filter(t => txCurr(t) === filterCurr);
+
+      document.getElementById('txCountBadge').textContent = `${list.length} 筆`;
+
+      // Per-currency spending summary (never mixed)
+      const totalsByCurr = {};
+      list.filter(t => t.txType === '支出' && t.nature !== '轉帳(不計入)' && t.nature !== '結清轉帳(不計入)').forEach(t => {
+        const c = txCurr(t);
+        totalsByCurr[c] = (totalsByCurr[c] || 0) + txAmt(t);
+      });
+      const summaryEl = document.getElementById('historyPeriodSummary');
+      if (summaryEl) {
+        const parts = Object.entries(totalsByCurr).map(([c, v]) => fmtMoney(v, c));
+        summaryEl.textContent = parts.length ? parts.join(' · ') : '';
+      }
+
+      renderTxList(list);
+    }
+
     function renderTxList(list) {
       const container = document.getElementById('txList');
+      if (!container) return;
       if (!list.length) {
-        container.innerHTML = `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:16px 0;">目前無交易紀錄</div>`;
+        container.innerHTML = `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:18px 0;">目前無交易紀錄</div>`;
         return;
       }
       const grouped = {};
@@ -2432,7 +3016,13 @@
       const cats = getActiveData().categories;
 
       container.innerHTML = dates.map(d => {
-        const daySum = grouped[d].filter(x => x.txType === '支出').reduce((s,x) => s + x.gbpAmount, 0);
+        const dayByCurr = {};
+        grouped[d].filter(x => x.txType === '支出').forEach(x => {
+          const c = txCurr(x);
+          dayByCurr[c] = (dayByCurr[c] || 0) + txAmt(x);
+        });
+        const daySummary = Object.entries(dayByCurr).map(([c, v]) => '-' + fmtMoney(v, c)).join(' · ') || '—';
+
         const rows = grouped[d].map(t => {
           const cat = cats.find(c => c.name === t.category);
           const em = cat ? cat.emoji : (t.txType === '收入' ? '💰' : '⇄');
@@ -2441,28 +3031,35 @@
             : `${t.wallet || ''} · ${t.category}`;
           const sign = t.txType === '收入' ? '+' : (t.txType === '支出' ? '-' : '');
           const color = t.txType === '收入' ? 'var(--green)' : 'var(--text)';
+          const safeId = String(t.id).replace(/'/g, "\\'");
           return `
-            <div class="tx-item">
-              <div class="tx-left">
-                <div class="tx-ico">${em}</div>
-                <div style="min-width:0;">
-                  <div class="tx-name">${t.title || t.category}</div>
-                  <div class="tx-meta">${sub}</div>
-                </div>
+            <div class="swipe-wrap">
+              <div class="swipe-actions">
+                <button type="button" class="swipe-del-btn" onclick="deleteTx('${safeId}')">刪除</button>
               </div>
-              <div class="tx-right">
-                <div class="tx-amt num" style="color:${color};">${sign}£${(t.gbpAmount || 0).toFixed(2)}</div>
-                <button class="tx-del" onclick="deleteTx('${t.id}')">刪除</button>
+              <div class="swipe-content">
+                <div class="tx-item" style="border-bottom:none;">
+                  <div class="tx-left">
+                    <div class="tx-ico">${em}</div>
+                    <div style="min-width:0;">
+                      <div class="tx-name">${t.title || t.category}</div>
+                      <div class="tx-meta">${sub}${t.note ? ' · ' + t.note : ''}</div>
+                    </div>
+                  </div>
+                  <div class="tx-right">
+                    <div class="tx-amt num" style="color:${color};">${sign}${fmtMoney(txAmt(t), txCurr(t))}</div>
+                  </div>
+                </div>
               </div>
             </div>
           `;
         }).join('');
-        return `<div class="tx-date-head"><span>${d}</span><span class="num">-£${daySum.toFixed(2)}</span></div>${rows}`;
+        return `<div class="tx-date-head"><span>${d}</span><span class="num">${daySummary}</span></div>${rows}`;
       }).join('');
+      initSwipeRows(container);
     }
 
     function deleteTx(id) {
-      if (!confirm('確定要刪除此筆紀錄？（將同步從試算表移除）')) return;
       const data = getActiveData();
       data.transactions = data.transactions.filter(t => t.id !== id);
       enqueueOp({ action: 'delete_tx', mode: state.scope, txId: id });
@@ -2472,11 +3069,12 @@
     }
 
     function quickSettle() {
+      const curr = state.statsCurrency || 'GBP';
       const jNet = parseFloat(document.getElementById('debtBanner').dataset.jnet || '0');
       if (Math.abs(jNet) < 0.01) return showToast('目前沒有待結清金額');
       const payer = jNet > 0 ? '阿綾' : '翔崽子';
       const amt = Math.abs(jNet);
-      if (!confirm(`確認記錄一筆結清轉帳：${payer} 支付 £${amt.toFixed(2)}？`)) return;
+      if (!confirm(`確認記錄一筆結清轉帳：${payer} 支付 ${fmtMoney(amt, curr)}？`)) return;
       const tx = {
         id: 'SETTLE-' + Date.now(),
         date: todayStr(),
@@ -2484,7 +3082,7 @@
         expenseType: '非支出',
         category: '結清轉帳',
         title: `${payer} 結清分帳`,
-        currency: 'GBP',
+        currency: curr,
         amount: amt,
         rate: 1,
         gbpAmount: amt,
@@ -2498,25 +3096,30 @@
       state.shared.transactions.unshift(tx);
       enqueueOp({ action: 'add_tx', mode: 'shared', data: tx });
       saveState();
-      renderStatsView();
+      renderAll();
       showToast('已記錄結清轉帳');
     }
 
     // ================= TAB 3: WALLET =================
-    function togglePrivacy() {
-      state.hideBalance = !state.hideBalance;
-      renderWalletView();
+    function renderWalletEmojiPickers() {
+      const mk = (inputId) => WALLET_EMOJI_LIST.map(em => `
+        <button type="button" class="emoji-opt" onclick="document.getElementById('${inputId}').value='${em}'">${em}</button>
+      `).join('');
+      const addEl = document.getElementById('newWalletEmojiList');
+      const editEl = document.getElementById('editWalletEmojiList');
+      if (addEl) addEl.innerHTML = mk('newWalletEmoji');
+      if (editEl) editEl.innerHTML = mk('editWalletEmoji');
     }
 
     function computeWalletBalances() {
       const map = {};
       state.personal.wallets.forEach(w => {
-        map[w.name] = { ...w, balance: Number(w.initialBalance) || 0 };
+        map[w.name] = { ...w, emoji: w.emoji || (w.type === '信用卡' ? '💳' : '🏦'), balance: Number(w.initialBalance) || 0 };
       });
       state.personal.transactions.forEach(t => {
         const w = map[t.wallet];
-        const amt = w && w.currency === t.currency ? t.amount : t.gbpAmount;
-        if (w) {
+        const amt = txAmt(t);
+        if (w && txCurr(t) === w.currency) {
           if (w.type === '信用卡') {
             if (t.txType === '支出') w.balance -= amt;
           } else {
@@ -2525,69 +3128,210 @@
             else if (t.txType === '轉帳') w.balance -= amt;
           }
         }
-        if (t.txType === '轉帳' && t.toWallet && map[t.toWallet]) {
+        if (t.txType === '轉帳' && t.toWallet && map[t.toWallet] && txCurr(t) === map[t.toWallet].currency) {
           map[t.toWallet].balance += amt;
         }
       });
       return Object.values(map);
     }
 
-    function fmtBal(val, curr) {
-      if (state.hideBalance) return '••••';
-      const sym = curr === 'TWD' ? 'NT$' : '£';
-      const sign = val < 0 ? '-' : '';
-      return `${sign}${sym}${Math.abs(val).toLocaleString('en-GB', { minimumFractionDigits: curr === 'TWD' ? 0 : 2, maximumFractionDigits: curr === 'TWD' ? 0 : 2 })}`;
+    function renderMonthlySavingsMiniChart() {
+      const container = document.getElementById('walletSavingsChart');
+      if (!container) return;
+      const now = new Date();
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        months.push({ ym, label: `${d.getMonth() + 1}月`, spent: 0, income: 0 });
+      }
+      const monthlyBaseIncome = Number(state.settings.personalIncome) || 0;
+      state.personal.transactions.forEach(t => {
+        if (txCurr(t) !== 'GBP') return;
+        const m = months.find(x => t.date && t.date.startsWith(x.ym));
+        if (!m) return;
+        if (t.txType === '支出' && t.nature !== '轉帳(不計入)' && t.nature !== '結清轉帳(不計入)') {
+          m.spent += txAmt(t);
+        } else if (t.txType === '收入') {
+          m.income += txAmt(t);
+        }
+      });
+      const vals = months.map(m => {
+        const inc = m.income > 0 ? m.income : (m.spent > 0 ? monthlyBaseIncome : 0);
+        return Math.max(0, Math.round((inc - m.spent) * 100) / 100);
+      });
+      const max = Math.max(100, ...vals);
+      const w = 150, h = 54, padB = 14, topPad = 4;
+      const slot = w / months.length;
+      const barW = Math.min(14, slot - 6);
+      const bars = months.map((m, i) => {
+        const x = i * slot + (slot - barW) / 2;
+        const bh = vals[i] > 0 ? Math.max(4, (vals[i] / max) * (h - padB - topPad)) : 3;
+        const y = h - padB - bh;
+        const fill = vals[i] > 0 ? (i === months.length - 1 ? '#30D158' : '#F5F5F7') : 'rgba(255,255,255,0.12)';
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3.5" fill="${fill}"/>
+          <text x="${x + barW / 2}" y="${h - 2}" text-anchor="middle" font-size="8.5" fill="#8E8E93" font-family="PingFang TC, -apple-system, sans-serif">${m.label}</text>
+        `;
+      }).join('');
+      container.innerHTML = `<svg class="wallet-mini-chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${bars}</svg>`;
     }
 
     function renderWalletView() {
       const wallets = computeWalletBalances();
-      const rate = state.settings.twdToGbp || 0.0245;
-      let dispGbp = 0, debtGbp = 0;
-
       const banks = wallets.filter(w => w.type !== '信用卡');
       const cards = wallets.filter(w => w.type === '信用卡');
 
-      banks.forEach(w => { dispGbp += w.currency === 'TWD' ? w.balance * rate : w.balance; });
-      cards.forEach(w => { debtGbp += w.currency === 'TWD' ? w.balance * rate : w.balance; });
+      // Separate totals strictly by currency (zero FX mixing)
+      const totalByCurr = {};
+      const dispByCurr = {};
+      wallets.forEach(w => {
+        totalByCurr[w.currency] = (totalByCurr[w.currency] || 0) + w.balance;
+      });
+      banks.forEach(w => {
+        dispByCurr[w.currency] = (dispByCurr[w.currency] || 0) + w.balance;
+      });
 
-      const net = dispGbp + debtGbp;
-      document.getElementById('netAssetsVal').textContent = fmtBal(net, 'GBP');
-      document.getElementById('walletDisposable').textContent = fmtBal(dispGbp, 'GBP');
-      document.getElementById('walletDebt').textContent = fmtBal(debtGbp, 'GBP');
+      const primaryCurr = totalByCurr['GBP'] !== undefined ? 'GBP' : (Object.keys(totalByCurr)[0] || 'GBP');
+      document.getElementById('netAssetsVal').textContent = fmtMoney(totalByCurr[primaryCurr] || 0, primaryCurr);
 
-      const renderList = (arr, ico) => arr.map(w => `
-        <div class="wallet-row">
-          <div class="wallet-left">
-            <div class="wallet-icon">${ico}</div>
-            <div>
-              <div class="wallet-name">${w.name}</div>
-              <div class="wallet-sub">${w.currency} · ${w.type}</div>
+      const otherCurrs = Object.entries(totalByCurr).filter(([c]) => c !== primaryCurr);
+      document.getElementById('netMultiBadges').innerHTML = otherCurrs
+        .map(([c, v]) => `<span class="net-badge num">${c} ${fmtMoney(v, c)}</span>`).join('');
+
+      document.getElementById('walletDisposable').textContent = fmtMoney(dispByCurr[primaryCurr] || 0, primaryCurr);
+      const dispExtras = Object.entries(dispByCurr).filter(([c]) => c !== primaryCurr);
+      document.getElementById('walletDisposableExtra').innerHTML = dispExtras
+        .map(([c, v]) => `<span class="num" style="font-size:12px; color:var(--text-2); font-weight:600;">${fmtMoney(v, c)}</span>`).join('');
+
+      renderMonthlySavingsMiniChart();
+
+      const renderList = (arr, fallbackIco) => arr.map(w => {
+        const safeName = w.name.replace(/'/g, "\\'");
+        const ico = w.emoji || fallbackIco;
+        return `
+          <div class="swipe-wrap">
+            <div class="swipe-actions">
+              <button type="button" class="swipe-del-btn" onclick="deleteWallet('${safeName}')">刪除</button>
+            </div>
+            <div class="swipe-content" onclick="if(this.dataset.justSwiped==='1')return; openEditWallet('${safeName}')">
+              <div class="wallet-row" style="border-bottom:none; cursor:pointer;">
+                <div class="wallet-left">
+                  <div class="wallet-icon">${ico}</div>
+                  <div>
+                    <div class="wallet-name">${w.name}</div>
+                    <div class="wallet-sub">${currSym(w.currency)} ${w.currency} · ${w.type}</div>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <div class="wallet-bal num" style="color:${w.balance < 0 ? 'var(--red)' : 'var(--text)'};">${fmtMoney(w.balance, w.currency)}</div>
+                  <span class="ledger-chev">›</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="wallet-bal num" style="color:${w.balance < 0 ? 'var(--red)' : 'var(--text)'};">${fmtBal(w.balance, w.currency)}</div>
-        </div>
-      `).join('') || '<div style="color:var(--text-3);font-size:13px;">尚無帳戶</div>';
+        `;
+      }).join('') || '<div style="color:var(--text-3);font-size:13px;padding:8px 0;">尚無帳戶</div>';
 
-      document.getElementById('bankList').innerHTML = renderList(banks, '🏦');
-      document.getElementById('creditList').innerHTML = renderList(cards, '💳');
+      const bankEl = document.getElementById('bankList');
+      const cardEl = document.getElementById('creditList');
+      bankEl.innerHTML = renderList(banks, '🏦');
+      cardEl.innerHTML = renderList(cards, '💳');
+      initSwipeRows(bankEl);
+      initSwipeRows(cardEl);
+    }
+
+    function openEditWallet(name) {
+      const computed = computeWalletBalances().find(w => w.name === name);
+      if (!computed) return;
+      document.getElementById('editWalletOrigName').value = computed.name;
+      document.getElementById('editWalletName').value = computed.name;
+      document.getElementById('editWalletEmoji').value = computed.emoji || (computed.type === '信用卡' ? '💳' : '🏦');
+      document.getElementById('editWalletType').value = computed.type || '銀行/現金';
+      document.getElementById('editWalletCurr').value = computed.currency || 'GBP';
+      document.getElementById('editWalletBal').value = Math.round(computed.balance * 100) / 100;
+      openModal('editWalletModal');
+    }
+
+    function confirmEditWallet() {
+      const origName = document.getElementById('editWalletOrigName').value;
+      const newName = document.getElementById('editWalletName').value.trim();
+      const emoji = document.getElementById('editWalletEmoji').value.trim() || '🏦';
+      const type = document.getElementById('editWalletType').value;
+      const currency = document.getElementById('editWalletCurr').value;
+      const desiredBal = parseFloat(document.getElementById('editWalletBal').value);
+      if (!newName) return showToast('請輸入帳戶名稱');
+      if (newName !== origName && state.personal.wallets.some(w => w.name === newName)) {
+        return showToast('已有相同名稱的帳戶');
+      }
+
+      const idx = state.personal.wallets.findIndex(w => w.name === origName);
+      if (idx === -1) return;
+      const currentComputed = computeWalletBalances().find(w => w.name === origName);
+      const currentBal = currentComputed ? currentComputed.balance : (Number(state.personal.wallets[idx].initialBalance) || 0);
+      const txDelta = currentBal - (Number(state.personal.wallets[idx].initialBalance) || 0);
+      const newInitial = isNaN(desiredBal) ? state.personal.wallets[idx].initialBalance : Math.round((desiredBal - txDelta) * 100) / 100;
+
+      // 若改了帳戶名稱，同步更新交易紀錄與草稿中的引用
+      if (newName !== origName) {
+        state.personal.transactions.forEach(t => {
+          if (t.wallet === origName) t.wallet = newName;
+          if (t.toWallet === origName) t.toWallet = newName;
+        });
+        if (draft.wallet === origName) draft.wallet = newName;
+        if (draft.toWallet === origName) draft.toWallet = newName;
+      }
+
+      const updated = {
+        ...state.personal.wallets[idx],
+        name: newName,
+        emoji,
+        type,
+        currency,
+        initialBalance: newInitial
+      };
+      state.personal.wallets[idx] = updated;
+      enqueueOp({ action: 'update_wallet', mode: 'personal', data: { ...updated, oldName: origName, currentBalance: isNaN(desiredBal) ? currentBal : desiredBal } });
+      closeModal('editWalletModal');
+      saveState();
+      renderAll();
+      showToast(`已更新帳戶「${emoji} ${newName}」`);
+    }
+
+    function deleteEditingWallet() {
+      const origName = document.getElementById('editWalletOrigName').value;
+      closeModal('editWalletModal');
+      deleteWallet(origName);
+    }
+
+    function deleteWallet(name) {
+      state.personal.wallets = state.personal.wallets.filter(w => w.name !== name);
+      if (draft.wallet === name) {
+        draft.wallet = state.personal.wallets[0]?.name || '英國銀行帳戶';
+      }
+      enqueueOp({ action: 'delete_wallet', mode: 'personal', data: { name } });
+      saveState();
+      renderAll();
+      showToast(`已刪除帳戶「${name}」`);
     }
 
     function confirmAddWallet() {
       const name = document.getElementById('newWalletName').value.trim();
+      const emoji = (document.getElementById('newWalletEmoji')?.value || '').trim() || '🏦';
       const type = document.getElementById('newWalletType').value;
       const currency = document.getElementById('newWalletCurr').value;
       const initialBalance = parseFloat(document.getElementById('newWalletBal').value) || 0;
       if (!name) return showToast('請輸入帳戶名稱');
       if (state.personal.wallets.some(w => w.name === name)) return showToast('帳戶已存在');
 
-      const w = { name, type, currency, initialBalance };
+      const w = { name, emoji, type, currency, initialBalance };
       state.personal.wallets.push(w);
       enqueueOp({ action: 'add_wallet', mode: 'personal', data: w });
       document.getElementById('newWalletName').value = '';
       closeModal('addWalletModal');
       saveState();
       renderAll();
-      showToast(`已新增帳戶「${name}」`);
+      showToast(`已新增帳戶「${emoji} ${name}」`);
     }
 
     function jumpToTransfer() {
@@ -2730,7 +3474,14 @@
 
         if (json.personal) {
           if (json.personal.categories?.length) state.personal.categories = json.personal.categories;
-          if (json.personal.wallets?.length) state.personal.wallets = json.personal.wallets;
+          if (json.personal.wallets?.length) {
+            const oldEmojiMap = {};
+            (state.personal.wallets || []).forEach(w => { if (w.emoji) oldEmojiMap[w.name] = w.emoji; });
+            state.personal.wallets = json.personal.wallets.map(w => ({
+              ...w,
+              emoji: w.emoji || oldEmojiMap[w.name] || (w.type === '信用卡' ? '💳' : '🏦')
+            }));
+          }
           if (json.personal.transactions) state.personal.transactions = json.personal.transactions.reverse();
         }
         if (json.shared) {
@@ -2753,7 +3504,7 @@
       try {
         const snapshot = {
           app: 'London Ledger',
-          version: 'v9',
+          version: 'v10',
           exportedAt: new Date().toISOString(),
           state
         };
@@ -2810,8 +3561,6 @@
       state.settings.apiUrl = document.getElementById('cfgApiUrl').value.trim();
       state.settings.token = document.getElementById('cfgToken').value.trim();
       state.settings.sharedMode = document.getElementById('cfgSharedMode').value;
-      state.settings.twdToGbp = parseFloat(document.getElementById('cfgRate').value) || 0.0245;
-      document.getElementById('rateInput').value = state.settings.twdToGbp;
       saveState();
       renderAll();
       closeModal('settingsModal');
