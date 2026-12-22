@@ -4,29 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ledger" />
-  <meta name="theme-color" content="#F5F5F7" />
+  <meta name="theme-color" content="#141416" />
   <link rel="manifest" href="./manifest.json" />
   <title>London Ledger</title>
   <style>
     :root {
-      --bg: #F5F5F7;
-      --surface: #FFFFFF;
-      --surface-2: #F2F2F7;
-      --text: #1C1C1E;
-      --text-2: #6E6E73;
-      --text-3: #8E8E93;
-      --hairline: rgba(0, 0, 0, 0.06);
-      --accent: #1C1C1E;
-      --blue: #007AFF;
-      --green: #34C759;
-      --red: #FF3B30;
-      --amber: #FF9500;
+      color-scheme: dark;
+      --bg: #141416;
+      --surface: #1F1F23;
+      --surface-2: #2C2C30;
+      --surface-3: #3A3A40;
+      --text: #F5F5F7;
+      --text-2: #A1A1A6;
+      --text-3: #787880;
+      --hairline: rgba(255, 255, 255, 0.09);
+      --accent: #F5F5F7;
+      --accent-text: #141416;
+      --blue: #0A84FF;
+      --green: #30D158;
+      --red: #FF453A;
+      --amber: #FF9F0A;
+      --op-bg: #2B2B30;
+      --op-text: #F5F5F7;
       --radius-lg: 22px;
       --radius-md: 16px;
       --radius-sm: 12px;
-      --shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.34);
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
@@ -35,12 +40,16 @@
     html, body {
       margin: 0; padding: 0;
       background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Helvetica Neue", sans-serif;
+      font-family: "PingFang TC", "PingFang SC", "蘋方-繁", "蘋方-簡", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: none;
       user-select: none;
     }
     input, select, button { font-family: inherit; }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.88);
+      opacity: 0.75;
+    }
     .num { font-variant-numeric: tabular-nums; }
 
     /* App Shell */
@@ -51,7 +60,7 @@
       display: flex;
       flex-direction: column;
       padding-top: calc(var(--safe-top) + 8px);
-      padding-bottom: calc(96px + var(--safe-bottom));
+      padding-bottom: calc(74px + var(--safe-bottom));
     }
 
     /* Top Global Header */
@@ -59,17 +68,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 18px 12px;
+      padding: 4px 18px 8px;
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(245, 245, 247, 0.86);
+      background: rgba(20, 20, 22, 0.84);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
     .scope-switch {
       display: inline-flex;
-      background: rgba(118, 118, 128, 0.12);
+      background: rgba(255, 255, 255, 0.09);
       padding: 3px;
       border-radius: 999px;
     }
@@ -79,29 +88,29 @@
       color: var(--text-2);
       font-size: 13px;
       font-weight: 600;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .scope-btn.active {
-      background: var(--surface);
+      background: var(--surface-3);
       color: var(--text);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
     }
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 999px;
-      padding: 6px 10px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 4px 2px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text-2);
@@ -123,6 +132,15 @@
       color: var(--text);
       font-size: 15px;
     }
+    .icon-btn.ghost {
+      width: 30px; height: 30px;
+      border-radius: 0;
+      border: none;
+      background: transparent;
+      color: #FFFFFF;
+      padding: 0;
+    }
+    .icon-btn.ghost:active { opacity: 0.65; }
 
     /* Views */
     .view { display: none; padding: 0 18px; flex: 1; }
@@ -148,69 +166,98 @@
       align-items: center;
     }
 
-    /* ================= TAB 1: ADD ================= */
-    .tx-type-bar {
-      display: flex;
-      justify-content: center;
-      margin: 2px 0 14px;
+    /* ================= TAB 1: ADD (Minimalist Ledger Style) ================= */
+    .tx-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0 -18px;
+      border-bottom: 1px solid var(--hairline);
     }
-    .seg {
-      display: inline-flex;
-      background: rgba(118,118,128,0.12);
-      padding: 3px;
-      border-radius: 999px;
-    }
-    .seg button {
+    .tx-tab {
       border: none;
       background: transparent;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 13px;
+      color: var(--text-3);
+      font-size: 15px;
       font-weight: 600;
-      color: var(--text-2);
+      padding: 8px 4px 9px;
       cursor: pointer;
-      transition: all .18s;
+      position: relative;
+      transition: color 0.18s ease;
     }
-    .seg button.active {
-      background: var(--surface);
+    .tx-tab.active {
       color: var(--text);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .tx-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 2.5px;
+      background: var(--amber);
+      border-radius: 2px 2px 0 0;
     }
 
-    .amount-stage {
-      text-align: center;
-      padding: 10px 0 12px;
+    .amount-block {
+      border-bottom: 1px solid var(--hairline);
+      padding: 13px 0 9px;
     }
     .amount-row {
-      display: inline-flex;
+      display: flex;
       align-items: baseline;
-      justify-content: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
     }
     .currency-toggle {
       border: none;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 12px;
-      padding: 5px 10px;
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--text-2);
+      background: transparent;
+      padding: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
       cursor: pointer;
-      transition: transform .1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: opacity 0.12s;
     }
-    .currency-toggle:active { transform: scale(0.95); }
+    .currency-toggle:active { opacity: 0.65; }
+    .currency-toggle .chev {
+      font-size: 13px;
+      color: var(--text-2);
+      transform: translateY(-2px);
+    }
     .amount-display {
-      font-size: 52px;
-      font-weight: 600;
-      letter-spacing: -0.03em;
+      font-size: 42px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
       color: var(--text);
       line-height: 1.05;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
+    .amount-display.zero { color: var(--text-3); }
+    .amount-display.sm { font-size: 32px; }
+    .amount-display.xs { font-size: 24px; }
+    .calc-preview {
+      text-align: right;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      display: none;
+    }
+    .calc-preview.show { display: block; }
+    .calc-preview.err { color: var(--red); }
     .rate-bar {
       display: none;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
       gap: 6px;
       margin-top: 8px;
       font-size: 12px;
@@ -218,128 +265,191 @@
     }
     .rate-bar.show { display: flex; }
     .rate-input {
-      width: 72px;
+      width: 68px;
       border: 1px solid var(--hairline);
       background: var(--surface);
-      border-radius: 8px;
-      padding: 4px 8px;
+      border-radius: 7px;
+      padding: 3px 6px;
       font-size: 12px;
       text-align: center;
       color: var(--text);
     }
-    .note-wrap {
-      margin: 8px auto 12px;
-      max-width: 260px;
-    }
-    .note-input {
-      width: 100%;
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
-      text-align: center;
-      color: var(--text);
-      outline: none;
-    }
-    .note-input::placeholder { color: var(--text-3); }
 
-    /* Shared Split Inline Panel */
-    .split-panel {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: none;
+    .date-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 7px 0 2px;
     }
-    .split-panel.show { display: block; }
-    .split-row {
+    .date-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .date-trigger .chev {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+    .date-trigger input[type="date"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    /* Hairline Ledger Form Rows */
+    .ledger-form {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 6px;
+    }
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 3px 0;
+      border-bottom: 1px solid var(--hairline);
+      gap: 12px;
+    }
+    .ledger-row.top-align {
+      align-items: flex-start;
+      padding: 6px 0;
+    }
+    .ledger-label {
+      width: 68px;
+      flex-shrink: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .ledger-val {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 4px 0;
+      text-align: left;
+      outline: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      cursor: pointer;
     }
-    .split-row:last-child { margin-bottom: 0; }
-    .split-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
-    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .ledger-val.input-field {
+      cursor: text;
+      display: block;
+      width: 100%;
+    }
+    .ledger-val.input-field::placeholder { color: #636366; font-weight: 400; }
+    .ledger-val .row-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ledger-val .row-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      color: var(--text-2);
+      flex-shrink: 0;
+    }
+    .ledger-chev {
+      font-size: 18px;
+      line-height: 1;
+      color: var(--text-3);
+      font-weight: 400;
+    }
+
+    /* Shared Split Hairline Rows */
+    .shared-rows {
+      display: none;
+      flex-direction: column;
+    }
+    .shared-rows.show { display: flex; }
+    .split-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .split-person-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .split-person-pct {
+      font-size: 14px;
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
+    /* Modal option rows & split slider */
+    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .chip {
       border: 1px solid var(--hairline);
-      background: var(--bg);
+      background: var(--surface-2);
       color: var(--text-2);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
+      padding: 7px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
     .chip.active {
       background: var(--accent);
-      color: #FFF;
+      color: var(--accent-text);
       border-color: var(--accent);
     }
     .custom-split-bar {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--hairline);
-      font-size: 12px;
-    }
-    .custom-split-bar.show { display: flex; }
-    .custom-split-bar input[type=range] { flex: 1; accent-color: var(--accent); }
-
-    /* Meta Pills Row (Date, Category, Wallet) */
-    .meta-pills {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .meta-pill {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 14px;
-      padding: 10px 8px;
+      gap: 10px;
+      margin: 18px 0 8px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .meta-pill input[type="date"] {
-      border: none;
-      background: transparent;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      width: 100%;
+    .custom-split-bar input[type=range] { flex: 1; accent-color: var(--amber); }
+    .split-preview-note {
       text-align: center;
-      outline: none;
+      font-size: 12px;
+      color: var(--text-2);
+      margin-bottom: 16px;
     }
 
-    /* Apple Minimal Keypad */
+    /* Apple Minimal Keypad (4 Columns with Operators) */
     .keypad {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
       margin-top: auto;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
     }
     .key {
-      height: 54px;
-      border-radius: 16px;
+      height: 44px;
+      border-radius: 14px;
       border: 1px solid var(--hairline);
       background: var(--surface);
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 500;
       color: var(--text);
       cursor: pointer;
@@ -348,15 +458,51 @@
       justify-content: center;
       transition: transform 0.08s, background 0.1s;
     }
-    .key:active { transform: scale(0.96); background: var(--surface-2); }
+    .key:active { transform: scale(0.95); background: var(--surface-2); }
+    .key.op {
+      background: var(--op-bg);
+      color: var(--op-text);
+      font-size: 22px;
+      font-weight: 500;
+    }
+    .key.op:active { background: var(--surface-3); }
+    .key.ac {
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
     .key.submit {
       background: var(--accent);
-      color: #FFFFFF;
+      color: var(--accent-text);
       border-color: var(--accent);
-      font-size: 20px;
-      font-weight: 600;
     }
-    .key.submit:active { opacity: 0.85; }
+    .key.submit:active { opacity: 0.82; }
+
+    /* ================= TAB 1: ADD ================= */
+    .seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 3px;
+      border-radius: 999px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .seg button.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
 
     /* ================= TAB 2: INSIGHTS & BUDGETS ================= */
     .period-header {
@@ -426,7 +572,7 @@
       font-size: 11px; font-weight: 600; color: var(--text-2); cursor: pointer;
     }
     .chart-toggle button.active {
-      background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      background: var(--surface-3); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.35);
     }
     .donut-layout {
       display: flex;
@@ -476,7 +622,7 @@
     .progress-track {
       height: 6px;
       border-radius: 999px;
-      background: rgba(0,0,0,0.07);
+      background: rgba(255, 255, 255, 0.11);
       overflow: hidden;
     }
     .progress-fill {
@@ -509,25 +655,28 @@
 
     /* Debt Banner */
     .debt-banner {
-      background: linear-gradient(135deg, #1C1C1E 0%, #2C2C2E 100%);
-      color: #FFF;
+      background: linear-gradient(135deg, #27272C 0%, #1C1C20 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
       border-radius: var(--radius-lg);
       padding: 16px 18px;
       margin-bottom: 14px;
       display: none;
     }
     .debt-banner.show { display: block; }
-    .debt-sub { font-size: 12px; color: rgba(255,255,255,0.68); margin-bottom: 6px; }
-    .debt-main { font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .debt-sub { font-size: 12px; color: rgba(245, 245, 247, 0.65); margin-bottom: 6px; }
+    .debt-main { font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .settle-btn {
-      border: none;
-      background: rgba(255,255,255,0.16);
-      color: #FFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Transactions List */
@@ -604,7 +753,7 @@
       width: 100%;
       border: none;
       background: var(--accent);
-      color: #FFF;
+      color: var(--accent-text);
       border-radius: 14px;
       padding: 13px;
       font-size: 15px;
@@ -623,54 +772,51 @@
       cursor: pointer;
     }
 
-    /* Bottom Floating Glass Tab Bar (3 Main Tabs) */
+    /* Bottom Floating Glass Tab Bar (3 Main Tabs, Icon Only, Slim Capsule) */
     .tabbar-wrap {
       position: fixed;
       left: 0; right: 0; bottom: 0;
-      padding: 0 22px calc(12px + var(--safe-bottom));
+      padding: 0 36px calc(8px + var(--safe-bottom));
       pointer-events: none;
       z-index: 30;
     }
     .tabbar {
-      max-width: 436px;
+      max-width: 360px;
       margin: 0 auto;
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(31, 31, 35, 0.86);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 28px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 6px;
+      padding: 4px;
       pointer-events: auto;
     }
     .tab-btn {
       border: none;
       background: transparent;
-      border-radius: 22px;
-      padding: 10px 6px;
+      border-radius: 999px;
+      padding: 8px 6px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 3px;
+      justify-content: center;
       color: var(--text-3);
-      font-size: 11px;
-      font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .tab-btn svg { width: 22px; height: 22px; stroke-width: 2; }
     .tab-btn.active {
       background: var(--accent);
-      color: #FFFFFF;
+      color: var(--accent-text);
     }
 
     /* Bottom Sheets / Modals */
     .sheet-backdrop {
       position: fixed; inset: 0;
-      background: rgba(0,0,0,0.34);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -681,6 +827,7 @@
       width: 100%;
       max-width: 480px;
       background: var(--surface);
+      border-top: 1px solid var(--hairline);
       border-radius: 26px 26px 0 0;
       padding: 16px 20px calc(22px + var(--safe-bottom));
       max-height: 82dvh;
@@ -693,7 +840,7 @@
     }
     .sheet-handle {
       width: 36px; height: 4px; border-radius: 99px;
-      background: rgba(0,0,0,0.15); margin: 0 auto 14px;
+      background: rgba(255, 255, 255, 0.22); margin: 0 auto 14px;
     }
     .sheet-title { font-size: 17px; font-weight: 700; margin: 0 0 14px; text-align: center; }
 
@@ -703,7 +850,7 @@
       gap: 10px;
     }
     .cat-tile {
-      background: var(--bg);
+      background: var(--surface-2);
       border: 1.5px solid transparent;
       border-radius: 16px;
       padding: 14px 8px;
@@ -711,10 +858,10 @@
       cursor: pointer;
       font-size: 12px; font-weight: 600; color: var(--text);
     }
-    .cat-tile.selected { border-color: var(--accent); background: #FFF; }
+    .cat-tile.selected { border-color: var(--accent); background: var(--surface-3); }
     .cat-tile .em { font-size: 24px; }
     .cat-tile.add-new {
-      border: 1.5px dashed rgba(0,0,0,0.2);
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
       background: transparent;
       color: var(--text-2);
     }
@@ -740,15 +887,16 @@
       border: 1px solid var(--hairline); background: var(--bg);
       font-size: 20px; cursor: pointer;
     }
-    .emoji-opt.active { border-color: var(--accent); background: #FFF; }
+    .emoji-opt.active { border-color: var(--accent); background: var(--surface-3); }
 
     .toast {
       position: fixed;
       top: calc(var(--safe-top) + 56px);
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: rgba(28, 28, 30, 0.92);
-      color: #FFF;
+      background: rgba(44, 44, 48, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F5F5F7;
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 13px;
@@ -758,6 +906,7 @@
       transition: all 0.22s ease;
       z-index: 90;
       white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -767,95 +916,138 @@
     <!-- Top Global Bar -->
     <header class="topbar">
       <div class="scope-switch">
-        <button class="scope-btn active" id="scopePersonal" onclick="setScope('personal')">個人 Personal</button>
-        <button class="scope-btn" id="scopeShared" onclick="setScope('shared')">共用 Shared</button>
+        <button class="scope-btn active" id="scopePersonal" onclick="setScope('personal')">個人</button>
+        <button class="scope-btn" id="scopeShared" onclick="setScope('shared')">共用</button>
       </div>
       <div class="top-actions">
         <button class="sync-pill" onclick="flushQueue(true)" title="同步狀態">
           <span class="dot" id="syncDot"></span>
           <span id="syncText">已同步</span>
         </button>
-        <button class="icon-btn" onclick="openModal('settingsModal')" aria-label="設定">⚙️</button>
+        <button class="icon-btn ghost" onclick="openModal('settingsModal')" aria-label="設定">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <mask id="gearHole">
+                <rect width="24" height="24" fill="#FFFFFF"/>
+                <circle cx="12" cy="12" r="3.2" fill="#000000"/>
+              </mask>
+            </defs>
+            <g fill="#FFFFFF" mask="url(#gearHole)">
+              <circle cx="12" cy="12" r="7.2"/>
+              <rect x="10.1" y="2" width="3.8" height="20" rx="1.2"/>
+              <rect x="2" y="10.1" width="20" height="3.8" rx="1.2"/>
+              <rect x="10.1" y="2" width="3.8" height="20" rx="1.2" transform="rotate(45 12 12)"/>
+              <rect x="10.1" y="2" width="3.8" height="20" rx="1.2" transform="rotate(-45 12 12)"/>
+            </g>
+          </svg>
+        </button>
       </div>
     </header>
 
     <!-- ================= TAB 1: ADD ================= -->
     <main class="view active" id="view-add">
-      <div class="tx-type-bar">
-        <div class="seg">
-          <button class="active" id="txTypeExp" onclick="setTxType('支出')">支出</button>
-          <button id="txTypeInc" onclick="setTxType('收入')">收入</button>
-          <button id="txTypeTrf" onclick="setTxType('轉帳')">轉帳</button>
-        </div>
+      <div class="tx-tabs">
+        <button class="tx-tab active" id="txTypeExp" onclick="setTxType('支出')">支出</button>
+        <button class="tx-tab" id="txTypeInc" onclick="setTxType('收入')">收入</button>
+        <button class="tx-tab" id="txTypeTrf" onclick="setTxType('轉帳')">轉帳</button>
       </div>
 
-      <div class="amount-stage">
+      <div class="amount-block">
         <div class="amount-row">
-          <button class="currency-toggle" id="currencyBtn" onclick="toggleCurrency()">£ GBP</button>
-          <div class="amount-display num" id="amountDisplay">0</div>
+          <button class="currency-toggle" id="currencyBtn" onclick="toggleCurrency()">GBP <span class="chev">▾</span></button>
+          <div class="amount-display num zero" id="amountDisplay">0</div>
         </div>
+        <div class="calc-preview num" id="calcPreview"></div>
         <div class="rate-bar" id="rateBar">
           <span>1 TWD =</span>
           <input type="number" step="0.0001" class="rate-input num" id="rateInput" value="0.0245" onchange="saveRate()" />
           <span>GBP</span>
           <span id="gbpPreview" class="num">(≈ £0.00)</span>
         </div>
-        <div class="note-wrap">
-          <input type="text" class="note-input" id="noteInput" placeholder="輸入項目名稱或備註（選填）" />
-        </div>
       </div>
 
-      <!-- Shared Mode Split Panel -->
-      <div class="split-panel" id="sharedSplitPanel">
-        <div class="split-row">
-          <span class="split-label">誰先墊付 Paid by</span>
-          <div class="chip-group" id="paidByGroup">
-            <button class="chip active" onclick="setPaidBy('翔崽子')">🐰 翔崽子</button>
-            <button class="chip" onclick="setPaidBy('阿綾')">🐶 阿綾</button>
-            <button class="chip" onclick="setPaidBy('共同帳戶')">🏦 共同帳戶</button>
+      <div class="date-row">
+        <label class="date-trigger">
+          <span class="chev">▾</span>
+          <span class="num" id="dateLabel">今日</span>
+          <input type="date" id="dateInput" onchange="updateDateLabel()" onclick="try{this.showPicker&&this.showPicker()}catch(e){}" />
+        </label>
+      </div>
+
+      <div class="ledger-form">
+        <div class="ledger-row">
+          <span class="ledger-label" id="catRowLabel">分類</span>
+          <button class="ledger-val" id="catPickerBtn" onclick="openCategoryPicker()">
+            <span class="row-text">🛒 超市食材採買</span>
+            <span class="ledger-chev">›</span>
+          </button>
+        </div>
+        <div class="ledger-row">
+          <span class="ledger-label" id="walletRowLabel">帳戶</span>
+          <button class="ledger-val" id="walletPickerBtn" onclick="openWalletPicker()">
+            <span class="row-text">🏦 英國銀行帳戶</span>
+            <span class="ledger-chev">›</span>
+          </button>
+        </div>
+        <div class="ledger-row">
+          <span class="ledger-label">名稱</span>
+          <input type="text" class="ledger-val input-field" id="nameInput" placeholder="點擊編輯" />
+        </div>
+        <div class="ledger-row">
+          <span class="ledger-label">備註</span>
+          <input type="text" class="ledger-val input-field" id="noteInput" placeholder="點擊編輯（選填）" />
+        </div>
+
+        <!-- Shared Mode Hairline Split Rows -->
+        <div class="shared-rows" id="sharedSplitPanel">
+          <div class="ledger-row">
+            <span class="ledger-label">付款人</span>
+            <button class="ledger-val" id="paidByBtn" onclick="openModal('paidByModal')">
+              <span class="row-text" id="paidByText">🐰 翔崽子</span>
+              <span class="row-sub">全額 <span class="ledger-chev">›</span></span>
+            </button>
+          </div>
+          <div class="ledger-row top-align" id="splitRatioRow">
+            <span class="ledger-label">分攤</span>
+            <button class="ledger-val" style="align-items:center;" onclick="openSplitModal()">
+              <span class="split-stack">
+                <span class="split-person-line"><span>🐶 阿綾</span><span class="split-person-pct num" id="weiPctRow">50.0%</span></span>
+                <span class="split-person-line"><span>🐰 翔崽子</span><span class="split-person-pct num" id="jamesPctRow">50.0%</span></span>
+              </span>
+              <span class="ledger-chev">›</span>
+            </button>
           </div>
         </div>
-        <div class="split-row" id="splitRatioRow">
-          <span class="split-label">分帳比例 Split</span>
-          <div class="chip-group" id="splitPresetGroup">
-            <button class="chip active" onclick="setSplitPreset(50)">50 / 50</button>
-            <button class="chip" onclick="setSplitPreset(100)">翔 100%</button>
-            <button class="chip" onclick="setSplitPreset(0)">綾 100%</button>
-            <button class="chip" onclick="toggleCustomSplit()">自訂</button>
-          </div>
-        </div>
-        <div class="custom-split-bar" id="customSplitBar">
-          <span class="num" id="jamesPctLbl">翔 50%</span>
-          <input type="range" min="0" max="100" step="5" value="50" id="splitSlider" oninput="onSplitSlide(this.value)" />
-          <span class="num" id="weiPctLbl">綾 50%</span>
-        </div>
       </div>
 
-      <!-- Date / Category / Wallet Pills -->
-      <div class="meta-pills">
-        <div class="meta-pill">
-          <input type="date" id="dateInput" />
-        </div>
-        <button class="meta-pill" id="catPickerBtn" onclick="openCategoryPicker()">🛒 超市食材</button>
-        <button class="meta-pill" id="walletPickerBtn" onclick="openWalletPicker()">🏦 英國銀行</button>
-      </div>
-
-      <!-- Custom Numeric Keypad -->
+      <!-- Custom Numeric Keypad (4-column with calculator operators) -->
       <div class="keypad">
         <button class="key" onclick="keyPress('1')">1</button>
         <button class="key" onclick="keyPress('2')">2</button>
         <button class="key" onclick="keyPress('3')">3</button>
+        <button class="key op" onclick="keyPress('+')" aria-label="加">+</button>
         <button class="key" onclick="keyPress('4')">4</button>
         <button class="key" onclick="keyPress('5')">5</button>
         <button class="key" onclick="keyPress('6')">6</button>
+        <button class="key op" onclick="keyPress('-')" aria-label="減">−</button>
         <button class="key" onclick="keyPress('7')">7</button>
         <button class="key" onclick="keyPress('8')">8</button>
         <button class="key" onclick="keyPress('9')">9</button>
+        <button class="key op" onclick="keyPress('÷')" aria-label="除">÷</button>
         <button class="key" onclick="keyPress('.')">.</button>
         <button class="key" onclick="keyPress('0')">0</button>
-        <button class="key" onclick="keyPress('BS')">⌫</button>
-        <button class="key" style="grid-column: span 1; font-size:15px; color:var(--text-2);" onclick="keyPress('C')">清除</button>
-        <button class="key submit" style="grid-column: span 2;" onclick="submitTx()">✓ 記一筆</button>
+        <button class="key" onclick="keyPress('BS')" aria-label="退格">⌫</button>
+        <button class="key op" onclick="keyPress('×')" aria-label="乘">×</button>
+        <button class="key ac" onclick="keyPress('C')">AC</button>
+        <button class="key submit" style="grid-column: span 3;" onclick="submitTx()" aria-label="記一筆">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <ellipse cx="4.8" cy="10.6" rx="2.0" ry="2.6" transform="rotate(-24 4.8 10.6)"/>
+            <ellipse cx="9.2" cy="6.4" rx="2.05" ry="2.8" transform="rotate(-10 9.2 6.4)"/>
+            <ellipse cx="14.8" cy="6.4" rx="2.05" ry="2.8" transform="rotate(10 14.8 6.4)"/>
+            <ellipse cx="19.2" cy="10.6" rx="2.0" ry="2.6" transform="rotate(24 19.2 10.6)"/>
+            <path d="M12 11.4c-2.6 0-5.4 2.5-5.4 5.3 0 1.9 1.4 3.1 3.1 3.1 1.0 0 1.7-.45 2.3-.45s1.3.45 2.3.45c1.7 0 3.1-1.2 3.1-3.1 0-2.8-2.8-5.3-5.4-5.3z"/>
+          </svg>
+        </button>
       </div>
     </main>
 
@@ -926,7 +1118,7 @@
       <div class="card">
         <div class="card-title">
           <span id="catBudgetHeader">分類預算設定（可手動輸入金額）</span>
-          <button onclick="saveAllBudgetsToCloud()" style="border:none; background:var(--accent); color:#FFF; border-radius:999px; padding:5px 11px; font-size:11px; font-weight:600; cursor:pointer;">同步預算</button>
+          <button onclick="saveAllBudgetsToCloud()" style="border:none; background:var(--accent); color:var(--accent-text); border-radius:999px; padding:5px 11px; font-size:11px; font-weight:600; cursor:pointer;">同步預算</button>
         </div>
         <div class="cat-budget-grid" id="catBudgetGrid"></div>
       </div>
@@ -984,17 +1176,14 @@
   <!-- Floating Frosted Glass Bottom Tab Bar -->
   <div class="tabbar-wrap">
     <nav class="tabbar">
-      <button class="tab-btn active" id="tab-add" onclick="switchTab('add')">
+      <button class="tab-btn active" id="tab-add" onclick="switchTab('add')" aria-label="記帳">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-        <span>記帳 Add</span>
       </button>
-      <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">
+      <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')" aria-label="統計">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
-        <span>統計 Insights</span>
       </button>
-      <button class="tab-btn" id="tab-wallet" onclick="switchTab('wallet')">
+      <button class="tab-btn" id="tab-wallet" onclick="switchTab('wallet')" aria-label="錢包">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
-        <span>錢包 Wallet</span>
       </button>
     </nav>
   </div>
@@ -1049,6 +1238,57 @@
       <div class="sheet-handle"></div>
       <h3 class="sheet-title" id="walletPickerTitle">選擇付款錢包</h3>
       <div id="walletPickerList"></div>
+    </div>
+  </div>
+
+  <!-- Paid By Picker Modal (Shared) -->
+  <div class="sheet-backdrop" id="paidByModal" onclick="backdropClose(event,'paidByModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">選擇付款人</h3>
+      <div id="paidByList">
+        <div class="wallet-row" style="cursor:pointer;" onclick="choosePaidBy('翔崽子')">
+          <div class="wallet-left">
+            <div class="wallet-icon">🐰</div>
+            <div><div class="wallet-name">翔崽子</div><div class="wallet-sub">個人墊付</div></div>
+          </div>
+          <span class="paid-check" data-who="翔崽子" style="color:var(--amber); font-size:13px; font-weight:600;"></span>
+        </div>
+        <div class="wallet-row" style="cursor:pointer;" onclick="choosePaidBy('阿綾')">
+          <div class="wallet-left">
+            <div class="wallet-icon">🐶</div>
+            <div><div class="wallet-name">阿綾</div><div class="wallet-sub">對方墊付</div></div>
+          </div>
+          <span class="paid-check" data-who="阿綾" style="color:var(--amber); font-size:13px; font-weight:600;"></span>
+        </div>
+        <div class="wallet-row" style="cursor:pointer;" onclick="choosePaidBy('共同帳戶')">
+          <div class="wallet-left">
+            <div class="wallet-icon">🏦</div>
+            <div><div class="wallet-name">共同帳戶</div><div class="wallet-sub">共同基金支出</div></div>
+          </div>
+          <span class="paid-check" data-who="共同帳戶" style="color:var(--amber); font-size:13px; font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Ratio Modal (Shared) -->
+  <div class="sheet-backdrop" id="splitModal" onclick="backdropClose(event,'splitModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">設定分攤比例</h3>
+      <div class="chip-group" id="splitPresetGroup">
+        <button class="chip active" onclick="setSplitPreset(50)">50 / 50</button>
+        <button class="chip" onclick="setSplitPreset(100)">翔 100%</button>
+        <button class="chip" onclick="setSplitPreset(0)">綾 100%</button>
+      </div>
+      <div class="custom-split-bar" id="customSplitBar">
+        <span class="num" id="weiPctLbl">🐶 綾 50.0%</span>
+        <input type="range" min="0" max="100" step="5" value="50" id="splitSlider" oninput="onSplitSlide(this.value)" />
+        <span class="num" id="jamesPctLbl">🐰 翔 50.0%</span>
+      </div>
+      <div class="split-preview-note num" id="splitAmtPreview">目前金額尚未輸入</div>
+      <button class="btn-primary" onclick="closeModal('splitModal')">完成</button>
     </div>
   </div>
 
@@ -1120,7 +1360,7 @@
 
   <script>
     // ================= 預設資料結構 =================
-    const PALETTE = ['#1C1C1E','#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FF2D55','#8E8E93','#30B0C7'];
+    const PALETTE = ['#F5F5F7','#0A84FF','#30D158','#FF9F0A','#BF5AF2','#FF453A','#64D2FF','#FF375F','#98989D','#40C8E0'];
     const EMOJI_LIST = ['✈️','🏋️','🐶','🎁','🩺','📚','🧴','🧺','🍷','🎮','🎧','💡'];
 
     const DEFAULT_STATE = {
@@ -1217,6 +1457,7 @@
     // ================= 初始化 =================
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('dateInput').value = todayStr();
+      updateDateLabel();
       document.getElementById('rateInput').value = state.settings.twdToGbp;
       renderEmojiSuggestions();
       renderAll();
@@ -1278,6 +1519,18 @@
     }
 
     function renderAll() {
+      document.getElementById('scopePersonal').classList.toggle('active', state.scope === 'personal');
+      document.getElementById('scopeShared').classList.toggle('active', state.scope === 'shared');
+      ['week', 'month', 'year'].forEach(k => {
+        const el = document.getElementById('per' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) el.classList.toggle('active', k === state.period);
+      });
+      const donutBtn = document.getElementById('chartDonutBtn');
+      const barBtn = document.getElementById('chartBarBtn');
+      if (donutBtn && barBtn) {
+        donutBtn.classList.toggle('active', state.chartMode === 'donut');
+        barBtn.classList.toggle('active', state.chartMode === 'bar');
+      }
       renderAddView();
       renderStatsView();
       renderWalletView();
@@ -1307,6 +1560,13 @@
       }
     }
 
+    function updateDateLabel() {
+      const val = document.getElementById('dateInput').value || todayStr();
+      const lbl = document.getElementById('dateLabel');
+      if (!lbl) return;
+      lbl.textContent = val === todayStr() ? `今日 · ${val.slice(5).replace('-', '/')}` : val.replace(/-/g, '/');
+    }
+
     function setPaidBy(who) {
       draft.paidBy = who;
       if (who === '阿綾') draft.wallet = '對方墊付';
@@ -1317,50 +1577,183 @@
       renderAddView();
     }
 
+    function choosePaidBy(who) {
+      setPaidBy(who);
+      closeModal('paidByModal');
+    }
+
+    function openSplitModal() {
+      syncSplitModalUI();
+      openModal('splitModal');
+    }
+
+    function syncSplitModalUI() {
+      const slider = document.getElementById('splitSlider');
+      if (slider) slider.value = draft.jamesRatio;
+      const presetBtns = document.querySelectorAll('#splitPresetGroup .chip');
+      if (presetBtns.length >= 3) {
+        presetBtns[0].classList.toggle('active', draft.jamesRatio === 50);
+        presetBtns[1].classList.toggle('active', draft.jamesRatio === 100);
+        presetBtns[2].classList.toggle('active', draft.jamesRatio === 0);
+      }
+      document.getElementById('jamesPctLbl').textContent = `🐰 翔 ${draft.jamesRatio.toFixed(1)}%`;
+      document.getElementById('weiPctLbl').textContent = `🐶 綾 ${draft.weiRatio.toFixed(1)}%`;
+      const evalRes = safeEvalExpr(draft.amountStr);
+      const amt = evalRes.ok ? Math.max(0, evalRes.value) : 0;
+      const preview = document.getElementById('splitAmtPreview');
+      if (amt > 0) {
+        const sym = draft.currency === 'GBP' ? '£' : 'NT$';
+        const jAmt = (amt * draft.jamesRatio / 100).toFixed(draft.currency === 'GBP' ? 2 : 0);
+        const wAmt = (amt * draft.weiRatio / 100).toFixed(draft.currency === 'GBP' ? 2 : 0);
+        preview.textContent = `阿綾 ${sym}${wAmt} ／ 翔崽子 ${sym}${jAmt}`;
+      } else {
+        preview.textContent = '輸入金額後可即時試算分攤';
+      }
+    }
+
     function setSplitPreset(jamesPct) {
       draft.jamesRatio = jamesPct;
       draft.weiRatio = 100 - jamesPct;
-      document.getElementById('splitSlider').value = jamesPct;
-      document.getElementById('customSplitBar').classList.remove('show');
+      syncSplitModalUI();
       renderAddView();
-    }
-
-    function toggleCustomSplit() {
-      document.getElementById('customSplitBar').classList.toggle('show');
     }
 
     function onSplitSlide(val) {
       draft.jamesRatio = Number(val);
       draft.weiRatio = 100 - Number(val);
-      document.getElementById('jamesPctLbl').textContent = `翔 ${draft.jamesRatio}%`;
-      document.getElementById('weiPctLbl').textContent = `綾 ${draft.weiRatio}%`;
+      syncSplitModalUI();
+      renderAddView();
+    }
+
+    const CALC_OPS = ['+', '-', '×', '÷'];
+    function isCalcOp(ch) { return CALC_OPS.includes(ch); }
+    function hasCalcOp(str) { return /[+\-×÷]/.test(str); }
+
+    function safeEvalExpr(rawExpr) {
+      let expr = String(rawExpr || '0').replace(/−/g, '-').trim();
+      // Remove trailing operator(s) or trailing dot for forgiving live preview
+      while (expr.length && (isCalcOp(expr.slice(-1)) || expr.slice(-1) === '.')) {
+        expr = expr.slice(0, -1);
+      }
+      if (!expr) return { ok: true, value: 0 };
+
+      const tokens = expr.match(/\d+(?:\.\d+)?|[+\-×÷]/g);
+      if (!tokens || tokens.join('') !== expr) return { ok: false, error: 'syntax' };
+
+      // Build alternating [number, op, number, ...] array
+      const nums = [];
+      const ops = [];
+      for (let i = 0; i < tokens.length; i++) {
+        if (i % 2 === 0) {
+          const n = parseFloat(tokens[i]);
+          if (isNaN(n)) return { ok: false, error: 'syntax' };
+          nums.push(n);
+        } else {
+          ops.push(tokens[i]);
+        }
+      }
+
+      // Pass 1: × and ÷
+      const nums2 = [nums[0]];
+      const ops2 = [];
+      for (let i = 0; i < ops.length; i++) {
+        const op = ops[i];
+        const next = nums[i + 1];
+        if (op === '×') {
+          nums2[nums2.length - 1] = nums2[nums2.length - 1] * next;
+        } else if (op === '÷') {
+          if (next === 0) return { ok: false, error: 'div0' };
+          nums2[nums2.length - 1] = nums2[nums2.length - 1] / next;
+        } else {
+          ops2.push(op);
+          nums2.push(next);
+        }
+      }
+
+      // Pass 2: + and -
+      let acc = nums2[0];
+      for (let i = 0; i < ops2.length; i++) {
+        acc = ops2[i] === '+' ? acc + nums2[i + 1] : acc - nums2[i + 1];
+      }
+      if (!isFinite(acc)) return { ok: false, error: 'syntax' };
+      return { ok: true, value: Math.round(acc * 10000) / 10000 };
     }
 
     function keyPress(k) {
-      if (k === 'C') { draft.amountStr = '0'; }
-      else if (k === 'BS') {
-        draft.amountStr = draft.amountStr.length > 1 ? draft.amountStr.slice(0, -1) : '0';
+      let s = draft.amountStr;
+      if (k === 'C') {
+        s = '0';
+      } else if (k === 'BS') {
+        s = s.length > 1 ? s.slice(0, -1) : '0';
+      } else if (isCalcOp(k)) {
+        const last = s.slice(-1);
+        if (isCalcOp(last)) {
+          s = s.slice(0, -1) + k;
+        } else {
+          if (last === '.') s = s.slice(0, -1);
+          if (s.length < 24) s += k;
+        }
       } else if (k === '.') {
-        if (!draft.amountStr.includes('.')) draft.amountStr += '.';
+        const seg = s.split(/[+\-×÷]/).pop();
+        if (!seg.includes('.')) {
+          if (seg === '') s += '0.';
+          else s += '.';
+        }
       } else {
-        if (draft.amountStr === '0') draft.amountStr = k;
-        else if (draft.amountStr.length < 10) draft.amountStr += k;
+        // digit 0-9
+        if (s === '0') {
+          s = k;
+        } else if (s.length < 24) {
+          const seg = s.split(/[+\-×÷]/).pop();
+          if (seg === '0') s = s.slice(0, -1) + k;
+          else s += k;
+        }
       }
+      draft.amountStr = s || '0';
       renderAddView();
     }
 
     function renderAddView() {
-      document.getElementById('currencyBtn').textContent = draft.currency === 'GBP' ? '£ GBP' : 'NT$ TWD';
-      document.getElementById('amountDisplay').textContent = draft.amountStr;
+      document.getElementById('currencyBtn').innerHTML = draft.currency === 'GBP'
+        ? 'GBP <span class="chev">▾</span>'
+        : 'TWD <span class="chev">▾</span>';
+      const dispText = draft.amountStr.replace(/-/g, '−');
+      const dispEl = document.getElementById('amountDisplay');
+      dispEl.textContent = dispText;
+      const sizeCls = dispText.length > 11 ? ' xs' : (dispText.length > 7 ? ' sm' : '');
+      dispEl.className = 'amount-display num' + (dispText === '0' ? ' zero' : '') + sizeCls;
+
+      const evalRes = safeEvalExpr(draft.amountStr);
+      const previewEl = document.getElementById('calcPreview');
+      if (hasCalcOp(draft.amountStr)) {
+        if (!evalRes.ok && evalRes.error === 'div0') {
+          previewEl.textContent = '無法除以 0';
+          previewEl.className = 'calc-preview show num err';
+        } else if (evalRes.ok) {
+          const sym = draft.currency === 'GBP' ? '£' : 'NT$';
+          const formatted = draft.currency === 'GBP' ? evalRes.value.toFixed(2) : Math.round(evalRes.value * 100) / 100;
+          previewEl.textContent = `= ${sym}${formatted}`;
+          previewEl.className = 'calc-preview show num';
+        } else {
+          previewEl.textContent = '';
+          previewEl.className = 'calc-preview num';
+        }
+      } else {
+        previewEl.textContent = '';
+        previewEl.className = 'calc-preview num';
+      }
+
       const rateBar = document.getElementById('rateBar');
       rateBar.classList.toggle('show', draft.currency === 'TWD');
       if (draft.currency === 'TWD') {
-        const amt = parseFloat(draft.amountStr) || 0;
+        const amt = evalRes.ok ? Math.max(0, evalRes.value) : 0;
         const gbp = amt * (state.settings.twdToGbp || 0.0245);
         document.getElementById('gbpPreview').textContent = `(≈ £${gbp.toFixed(2)})`;
       }
 
-      // 共用分帳面板（不寫死：依設定模式顯示）
+      updateDateLabel();
+
+      // 共用分帳列（不寫死：依設定模式顯示）
       const showSplit = state.scope === 'shared' && draft.txType === '支出';
       const splitPanel = document.getElementById('sharedSplitPanel');
       splitPanel.classList.toggle('show', showSplit);
@@ -1368,32 +1761,40 @@
         const isFund = state.settings.sharedMode === '共同帳戶';
         document.getElementById('splitRatioRow').style.display = isFund ? 'none' : 'flex';
         if (isFund) draft.paidBy = '共同帳戶';
-        const paidBtns = document.querySelectorAll('#paidByGroup .chip');
-        paidBtns.forEach(b => b.classList.toggle('active', b.textContent.includes(draft.paidBy)));
-        const presetBtns = document.querySelectorAll('#splitPresetGroup .chip');
-        presetBtns[0].classList.toggle('active', draft.jamesRatio === 50);
-        presetBtns[1].classList.toggle('active', draft.jamesRatio === 100);
-        presetBtns[2].classList.toggle('active', draft.jamesRatio === 0);
-        document.getElementById('jamesPctLbl').textContent = `翔 ${draft.jamesRatio}%`;
-        document.getElementById('weiPctLbl').textContent = `綾 ${draft.weiRatio}%`;
+        const paidEmoji = draft.paidBy === '阿綾' ? '🐶' : (draft.paidBy === '共同帳戶' ? '🏦' : '🐰');
+        document.getElementById('paidByText').textContent = `${paidEmoji} ${draft.paidBy}`;
+        document.querySelectorAll('.paid-check').forEach(el => {
+          el.textContent = el.dataset.who === draft.paidBy ? '已選' : '';
+        });
+        document.getElementById('weiPctRow').textContent = `${draft.weiRatio.toFixed(1)}%`;
+        document.getElementById('jamesPctRow').textContent = `${draft.jamesRatio.toFixed(1)}%`;
+        syncSplitModalUI();
       }
 
-      // Category pill
+      // Category row
+      const catLabel = document.getElementById('catRowLabel');
       const catBtn = document.getElementById('catPickerBtn');
+      const catText = catBtn.querySelector('.row-text');
       if (draft.txType === '轉帳') {
-        catBtn.textContent = `➔ ${draft.toWallet}`;
+        catLabel.textContent = '轉入';
+        catText.textContent = draft.toWallet;
       } else if (draft.txType === '收入') {
-        catBtn.textContent = '💰 薪資/收入';
+        catLabel.textContent = '類別';
+        catText.textContent = '💰 薪資 / 收入';
       } else {
+        catLabel.textContent = '分類';
         const cat = getActiveData().categories.find(c => c.name === draft.category);
-        catBtn.textContent = cat ? `${cat.emoji} ${cat.name}` : `📌 ${draft.category}`;
+        catText.textContent = cat ? `${cat.emoji} ${cat.name}` : `📌 ${draft.category}`;
       }
 
-      // Wallet pill
+      // Wallet row
+      const wLabel = document.getElementById('walletRowLabel');
+      wLabel.textContent = draft.txType === '轉帳' ? '轉出' : (draft.txType === '收入' ? '存入' : '帳戶');
       const wBtn = document.getElementById('walletPickerBtn');
+      const wText = wBtn.querySelector('.row-text');
       const wObj = state.personal.wallets.find(w => w.name === draft.wallet);
       const wIcon = wObj ? (wObj.type === '信用卡' ? '💳' : '🏦') : '👛';
-      wBtn.textContent = `${wIcon} ${draft.wallet}`;
+      wText.textContent = `${wIcon} ${draft.wallet}`;
     }
 
     function openCategoryPicker() {
@@ -1484,10 +1885,15 @@
     }
 
     function submitTx() {
-      const amount = parseFloat(draft.amountStr);
+      const evalRes = safeEvalExpr(draft.amountStr);
+      if (!evalRes.ok) {
+        return showToast(evalRes.error === 'div0' ? '無法除以 0' : '算式格式不正確');
+      }
+      const amount = Math.round(evalRes.value * 100) / 100;
       if (!amount || amount <= 0) return showToast('請輸入大於 0 的金額');
 
       const date = document.getElementById('dateInput').value || todayStr();
+      const nameVal = (document.getElementById('nameInput')?.value || '').trim();
       const note = document.getElementById('noteInput').value.trim();
       const rate = draft.currency === 'GBP' ? 1 : (state.settings.twdToGbp || 0.0245);
       const gbpAmount = Math.round(amount * rate * 100) / 100;
@@ -1500,7 +1906,7 @@
         txType: draft.txType,
         expenseType: draft.txType === '支出' ? (catObj ? catObj.expenseType : '變動支出') : '非支出',
         category: draft.txType === '轉帳' ? '帳戶轉帳' : (draft.txType === '收入' ? '收入入帳' : draft.category),
-        title: note || (draft.txType === '轉帳' ? `${draft.wallet} ➔ ${draft.toWallet}` : (draft.txType === '收入' ? '收入入帳' : draft.category)),
+        title: nameVal || note || (draft.txType === '轉帳' ? `${draft.wallet} ➔ ${draft.toWallet}` : (draft.txType === '收入' ? '收入入帳' : draft.category)),
         currency: draft.currency,
         amount,
         rate,
@@ -1525,6 +1931,7 @@
       enqueueOp({ action: 'add_tx', mode: state.scope, data: tx });
 
       draft.amountStr = '0';
+      if (document.getElementById('nameInput')) document.getElementById('nameInput').value = '';
       document.getElementById('noteInput').value = '';
       saveState();
       renderAll();
@@ -1708,15 +2115,15 @@
       const r = 74, cx = 95, cy = 88;
       const len = Math.PI * r;
       const offset = len * (1 - ratio);
-      const strokeColor = spent > target ? '#FF3B30' : (ratio > 0.8 ? '#FF9500' : '#1C1C1E');
+      const strokeColor = spent > target ? '#FF453A' : (ratio > 0.8 ? '#FF9F0A' : '#F5F5F7');
       document.getElementById('gaugeWrap').innerHTML = `
         <svg width="190" height="106" viewBox="0 0 190 106">
-          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="14" stroke-linecap="round"/>
+          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" stroke-linecap="round"/>
           <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="14" stroke-linecap="round"
             stroke-dasharray="${len}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset .4s ease"/>
-          <text x="${cx}" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#8E8E93">已使用 ${pct}%</text>
-          <text x="${cx}" y="80" text-anchor="middle" font-size="24" font-weight="700" fill="#1C1C1E" class="num">${rem >= 0 ? '£' + rem.toFixed(0) : '-£' + Math.abs(rem).toFixed(0)}</text>
-          <text x="${cx}" y="98" text-anchor="middle" font-size="11" fill="#6E6E73">${rem >= 0 ? '本期剩餘預算' : '本期已超支'}</text>
+          <text x="${cx}" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">已使用 ${pct}%</text>
+          <text x="${cx}" y="80" text-anchor="middle" font-size="24" font-weight="700" fill="#F5F5F7" class="num" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? '£' + rem.toFixed(0) : '-£' + Math.abs(rem).toFixed(0)}</text>
+          <text x="${cx}" y="98" text-anchor="middle" font-size="11" fill="#8E8E93" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? '本期剩餘預算' : '本期已超支'}</text>
         </svg>
       `;
     }
@@ -1755,8 +2162,8 @@
         <div class="donut-layout">
           <svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0;">
             ${slices}
-            <text x="60" y="57" text-anchor="middle" font-size="10" fill="#8E8E93">TOTAL</text>
-            <text x="60" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">£${total.toFixed(0)}</text>
+            <text x="60" y="57" text-anchor="middle" font-size="10" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">TOTAL</text>
+            <text x="60" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F5F7" font-family="PingFang TC, -apple-system, sans-serif">£${total.toFixed(0)}</text>
           </svg>
           <div class="legend-list">${legend}</div>
         </div>
@@ -1799,9 +2206,9 @@
         const bh = (vals[i] / max) * (h - padB - 12);
         const y = h - padB - bh;
         return `
-          <rect x="${x}" y="12" width="${barW}" height="${h - padB - 12}" rx="6" fill="rgba(0,0,0,0.04)"/>
-          <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, bh)}" rx="6" fill="#1C1C1E"/>
-          <text x="${x + barW/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#8E8E93">${k}</text>
+          <rect x="${x}" y="12" width="${barW}" height="${h - padB - 12}" rx="6" fill="rgba(255,255,255,0.07)"/>
+          <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, bh)}" rx="6" fill="#F5F5F7"/>
+          <text x="${x + barW/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">${k}</text>
         `;
       }).join('');
 
