@@ -320,13 +320,17 @@
       display: flex;
       align-items: center;
       min-height: 43px;
-      padding: 5px 0;
+      padding: 5px 6px;
+      margin: 0 -6px;
+      border-radius: 10px;
       border-bottom: 1px solid var(--hairline);
       gap: 12px;
+      transition: background 0.14s ease;
     }
+    .ledger-row:active, .ledger-row.pressed { background: rgba(255, 255, 255, 0.08); }
     .ledger-row.top-align {
       align-items: flex-start;
-      padding: 8px 0;
+      padding: 8px 6px;
     }
     .ledger-label {
       width: 68px;
@@ -603,7 +607,7 @@
       border-color: var(--accent);
     }
 
-    /* iPhone Mail-style Swipe-to-Delete Row */
+    /* iPhone Mail / iOS 26 Pill Swipe-to-Delete Row */
     .swipe-wrap {
       position: relative;
       overflow: hidden;
@@ -614,29 +618,117 @@
       position: absolute;
       top: 0; right: 0; bottom: 0;
       width: 82px;
-      background: var(--red);
+      background: transparent;
       display: flex;
-      align-items: stretch;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+      gap: 3px;
+      padding-left: 8px;
     }
     .swipe-del-btn {
-      width: 100%;
+      width: 62px;
+      height: 34px;
       border: none;
-      background: var(--red);
+      border-radius: 999px;
+      background: #FF3B30;
       color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      transform: scale(0.72);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background 0.12s ease;
+    }
+    .swipe-del-btn:active { background: #D92B21; transform: scale(0.92) !important; }
+    .swipe-del-btn svg { width: 17px; height: 17px; }
+    .swipe-del-lbl {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-3);
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
     .swipe-content {
       position: relative;
       z-index: 1;
       background: var(--surface);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 10px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease;
       will-change: transform;
       touch-action: pan-y;
     }
     .swipe-content.dragging { transition: none; }
+    .swipe-content:active, .swipe-content.pressed { background: var(--surface-2); }
+    .tx-item, .wallet-row { transition: background 0.14s ease; border-radius: 10px; }
+    .wallet-row:active, .wallet-row.pressed { background: rgba(255, 255, 255, 0.08); }
+    .cat-tile { transition: background 0.14s ease, transform 0.1s ease; }
+    .cat-tile:active { background: var(--surface-3); transform: scale(0.97); }
+    .curr-pill:active { opacity: 0.72; transform: scale(0.96); }
+
+    /* Compact 3-column single-row Wallet form */
+    .wallet-triple-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 8px;
+    }
+    .wallet-triple-row .form-field label {
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .wallet-triple-row .form-field input,
+    .wallet-triple-row .form-field select {
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+
+    /* Curated Emoji Library Modal */
+    .emoji-opt {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--hairline); background: var(--bg);
+      font-size: 20px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .emoji-opt:active { transform: scale(0.92); background: var(--surface-3); }
+    .emoji-opt.active { border-color: var(--amber); background: var(--surface-3); }
+    .emoji-opt.emoji-more {
+      border: 1.5px dashed rgba(255, 255, 255, 0.28);
+      background: transparent;
+      color: var(--text-2);
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .emoji-lib-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .emoji-lib-tabs::-webkit-scrollbar { display: none; }
+    .emoji-lib-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      padding-bottom: 6px;
+    }
+    .emoji-lib-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .emoji-lib-btn:active { transform: scale(0.9); background: var(--surface-3); }
 
     /* Multi-currency summary badges in Wallet */
     .net-multi {
@@ -1396,8 +1488,8 @@
         <input type="text" id="newCatName" placeholder="例如：健身房、旅行、寵物" />
       </div>
       <div class="form-field">
-        <label>選擇或以 iPhone 表情符號鍵盤輸入 Emoji</label>
-        <input type="text" id="newCatEmoji" value="✨" placeholder="點此開啟表情符號鍵盤" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.select()" oninput="normalizeEmojiInput(this)" style="font-size:20px; text-align:center;" />
+        <label>選擇 Emoji</label>
+        <input type="hidden" id="newCatEmoji" value="✨" />
         <div class="emoji-picker" id="emojiSuggestions"></div>
       </div>
       <div class="form-field">
@@ -1509,11 +1601,11 @@
         <input type="text" id="newWalletName" placeholder="例如：Monzo、Revolut、台幣現金" />
       </div>
       <div class="form-field">
-        <label>選擇或以 iPhone 表情符號鍵盤輸入 Emoji</label>
-        <input type="text" id="newWalletEmoji" value="🏦" placeholder="點此開啟表情符號鍵盤" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.select()" oninput="normalizeEmojiInput(this)" style="font-size:20px; text-align:center;" />
+        <label>選擇圖示</label>
+        <input type="hidden" id="newWalletEmoji" value="🏦" />
         <div class="emoji-picker" id="newWalletEmojiList"></div>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="wallet-triple-row">
         <div class="form-field">
           <label>帳戶類型</label>
           <select id="newWalletType">
@@ -1531,10 +1623,10 @@
             <option value="JPY">¥ JPY</option>
           </select>
         </div>
-      </div>
-      <div class="form-field">
-        <label>初始餘額</label>
-        <input type="number" inputmode="decimal" step="any" id="newWalletBal" value="0" />
+        <div class="form-field">
+          <label>初始餘額</label>
+          <input type="number" inputmode="decimal" step="any" id="newWalletBal" value="0" class="num" />
+        </div>
       </div>
       <button class="btn-primary" onclick="confirmAddWallet()">新增帳戶並同步</button>
     </div>
@@ -1551,11 +1643,11 @@
         <input type="text" id="editWalletName" />
       </div>
       <div class="form-field">
-        <label>選擇或以 iPhone 表情符號鍵盤輸入 Emoji</label>
-        <input type="text" id="editWalletEmoji" placeholder="點此開啟表情符號鍵盤" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.select()" oninput="normalizeEmojiInput(this)" style="font-size:20px; text-align:center;" />
+        <label>選擇圖示</label>
+        <input type="hidden" id="editWalletEmoji" value="🏦" />
         <div class="emoji-picker" id="editWalletEmojiList"></div>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="wallet-triple-row">
         <div class="form-field">
           <label>帳戶類型</label>
           <select id="editWalletType">
@@ -1573,15 +1665,25 @@
             <option value="JPY">¥ JPY</option>
           </select>
         </div>
-      </div>
-      <div class="form-field">
-        <label>目前餘額（直接修改）</label>
-        <input type="number" inputmode="decimal" step="any" id="editWalletBal" />
+        <div class="form-field">
+          <label>目前餘額</label>
+          <input type="number" inputmode="decimal" step="any" id="editWalletBal" class="num" />
+        </div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
         <button type="button" class="btn-secondary" style="color:var(--red); border-color:rgba(255,69,58,0.35);" onclick="deleteEditingWallet()">刪除帳戶</button>
         <button type="button" class="btn-primary" onclick="confirmEditWallet()">儲存變更</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Curated Emoji Library Modal (opens above Add/Edit sheets) -->
+  <div class="sheet-backdrop" id="emojiLibraryModal" style="z-index:65;" onclick="backdropClose(event,'emojiLibraryModal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">選擇圖示庫</h3>
+      <div class="emoji-lib-tabs" id="emojiLibTabs"></div>
+      <div class="emoji-lib-grid" id="emojiLibGrid"></div>
     </div>
   </div>
 
@@ -1619,19 +1721,50 @@
         <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
       </div>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span style="font-size:12px; color:var(--text-3);">介面版本 · v11</span>
+        <span style="font-size:12px; color:var(--text-3);">介面版本 · v12</span>
         <button type="button" onclick="forceAppUpdate()" style="border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-2); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">檢查並更新介面</button>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
+  <!-- Hidden native iOS 18+ Taptic Engine switch trigger -->
+  <label id="hapticTrigger" aria-hidden="true" style="position:fixed; left:-9999px; top:-9999px; opacity:0; pointer-events:none;">
+    <input type="checkbox" switch />
+  </label>
 
   <script>
     // ================= 預設資料結構 =================
     const PALETTE = ['#F5F5F7','#0A84FF','#30D158','#FF9F0A','#BF5AF2','#FF453A','#64D2FF','#FF375F','#98989D','#40C8E0'];
     const EMOJI_LIST = ['✈️','🏋️','🐶','🎁','🩺','📚','🧴','🧺','🍷','🎮','🎧','💡'];
     const WALLET_EMOJI_LIST = ['🏦','💳','💷','💵','💴','💶','💰','🪙','📱','🏛️','💼','👛'];
+    const EMOJI_LIBRARY = [
+      { id: 'finance', label: '金融帳戶', items: ['🏦','💳','💷','💵','💴','💶','💰','🪙','👛','💼','🏛️','🏧','🧾','📈','💎','🪪','🗝️','🧧','💹','🏷️','🔐'] },
+      { id: 'food', label: '飲食採買', items: ['🛒','🍽️','☕','🧋','🍔','🍜','🍣','🍕','🥗','🥐','🍰','🍺','🍷','🧃','🍎','🥑','🥩','🍳','🥡','🥪','🍦'] },
+      { id: 'home', label: '居家日常', items: ['🏠','🛋️','🛏️','💡','🔌','🚿','🧺','🧴','🧹','🧻','🪴','🔑','📦','📮','🧰','🪞','🕯️','🗑️','🛏️','🪑','🛁'] },
+      { id: 'travel', label: '交通旅行', items: ['🚇','🚌','🚆','🚕','✈️','🚲','⛽','🅿️','🧳','🗺️','🎫','🏖️','🏨','🎡','🚂','🛳️','🚗','🛴','⛺','🏔️','🌍'] },
+      { id: 'life', label: '生活娛樂', items: ['🎬','🎮','🎧','🎵','📚','🏋️','🧘','⚽','🎾','🛍️','👕','👟','💄','💇','🩺','💊','🐶','🐱','🎁','🎂','💐','📱','💻','📷'] }
+    ];
+    const TRASH_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3.75A1.75 1.75 0 0 1 10.75 2h2.5A1.75 1.75 0 0 1 15 3.75V5h4.25a.75.75 0 0 1 0 1.5h-.81l-.84 12.64A2.75 2.75 0 0 1 14.86 21.75H9.14a2.75 2.75 0 0 1-2.74-2.61L5.56 6.5h-.81a.75.75 0 0 1 0-1.5H9V3.75zm1.5 1.25h3V3.75a.25.25 0 0 0-.25-.25h-2.5a.25.25 0 0 0-.25.25V5zm-.25 4.5a.75.75 0 0 0-1.5 0v7.5a.75.75 0 0 0 1.5 0V9.5zm4.5 0a.75.75 0 0 0-1.5 0v7.5a.75.75 0 0 0 1.5 0V9.5z"/></svg>`;
+
+    function hapticTap() {
+      try {
+        const lbl = document.getElementById('hapticTrigger');
+        if (lbl) lbl.click();
+        if (navigator.vibrate) navigator.vibrate(8);
+      } catch {}
+    }
+
+    // 全域輕觸變灰與震動回饋
+    document.addEventListener('touchstart', (e) => {
+      const target = e.target.closest('.ledger-row, .swipe-content, .wallet-row, .cat-tile, .key, .tab-btn, .fab-add, .curr-pill, .emoji-opt, .emoji-lib-btn');
+      if (target) target.classList.add('pressed');
+    }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(ev => {
+      document.addEventListener(ev, () => {
+        document.querySelectorAll('.pressed').forEach(el => el.classList.remove('pressed'));
+      }, { passive: true });
+    });
     const CURRENCIES = [
       { code: 'GBP', symbol: '£', name: '英鎊' },
       { code: 'TWD', symbol: 'NT$', name: '新台幣' },
@@ -1989,6 +2122,7 @@
     }
 
     function switchTab(tab) {
+      hapticTap();
       state.tab = tab;
       ['add', 'history', 'stats', 'wallet'].forEach(t => {
         const vEl = document.getElementById('view-' + t);
@@ -2265,6 +2399,7 @@
     }
 
     function keyPress(k) {
+      hapticTap();
       let s = draft.amountStr;
       if (k === 'C') {
         s = '0';
@@ -2406,10 +2541,71 @@
       renderAddView();
     }
 
-    function renderEmojiSuggestions() {
-      document.getElementById('emojiSuggestions').innerHTML = EMOJI_LIST.map(em => `
-        <button type="button" class="emoji-opt" onclick="document.getElementById('newCatEmoji').value='${em}'">${em}</button>
+    let emojiLibTarget = null;
+    let emojiLibActiveTab = 'finance';
+
+    function renderEmojiRow(containerId, inputId, baseList) {
+      const el = document.getElementById(containerId);
+      const inp = document.getElementById(inputId);
+      if (!el || !inp) return;
+      const current = inp.value || baseList[0];
+      const list = baseList.includes(current) ? baseList : [current, ...baseList.slice(0, 11)];
+      el.innerHTML = list.map(em => `
+        <button type="button" class="emoji-opt ${em === current ? 'active' : ''}" onclick="pickQuickEmoji('${containerId}','${inputId}','${em}')">${em}</button>
+      `).join('') + `
+        <button type="button" class="emoji-opt emoji-more" onclick="openEmojiLibrary('${containerId}','${inputId}')" aria-label="更多圖示" title="開啟圖示庫">＋</button>
+      `;
+    }
+
+    function pickQuickEmoji(containerId, inputId, emoji) {
+      hapticTap();
+      const inp = document.getElementById(inputId);
+      if (inp) inp.value = emoji;
+      const base = inputId === 'newCatEmoji' ? EMOJI_LIST : WALLET_EMOJI_LIST;
+      renderEmojiRow(containerId, inputId, base);
+    }
+
+    function openEmojiLibrary(containerId, inputId) {
+      hapticTap();
+      emojiLibTarget = { containerId, inputId };
+      emojiLibActiveTab = inputId === 'newCatEmoji' ? 'food' : 'finance';
+      renderEmojiLibraryModal();
+      openModal('emojiLibraryModal');
+    }
+
+    function setEmojiLibTab(tabId) {
+      hapticTap();
+      emojiLibActiveTab = tabId;
+      renderEmojiLibraryModal();
+    }
+
+    function renderEmojiLibraryModal() {
+      const tabsEl = document.getElementById('emojiLibTabs');
+      const gridEl = document.getElementById('emojiLibGrid');
+      if (!tabsEl || !gridEl) return;
+      tabsEl.innerHTML = EMOJI_LIBRARY.map(cat => `
+        <button type="button" class="curr-pill ${cat.id === emojiLibActiveTab ? 'active' : ''}" onclick="setEmojiLibTab('${cat.id}')">${cat.label}</button>
       `).join('');
+      const activeCat = EMOJI_LIBRARY.find(c => c.id === emojiLibActiveTab) || EMOJI_LIBRARY[0];
+      gridEl.innerHTML = activeCat.items.map(em => `
+        <button type="button" class="emoji-lib-btn" onclick="selectLibraryEmoji('${em}')">${em}</button>
+      `).join('');
+    }
+
+    function selectLibraryEmoji(em) {
+      hapticTap();
+      if (emojiLibTarget) {
+        const { containerId, inputId } = emojiLibTarget;
+        const inp = document.getElementById(inputId);
+        if (inp) inp.value = em;
+        const base = inputId === 'newCatEmoji' ? EMOJI_LIST : WALLET_EMOJI_LIST;
+        renderEmojiRow(containerId, inputId, base);
+      }
+      closeModal('emojiLibraryModal');
+    }
+
+    function renderEmojiSuggestions() {
+      renderEmojiRow('emojiSuggestions', 'newCatEmoji', EMOJI_LIST);
     }
 
     function confirmAddCategory() {
@@ -2875,6 +3071,11 @@
       if (activeSwipeEl && activeSwipeEl !== exceptEl) {
         activeSwipeEl.style.transform = 'translateX(0px)';
         activeSwipeEl.dataset.open = '0';
+        const w = activeSwipeEl.closest('.swipe-wrap');
+        const b = w ? w.querySelector('.swipe-del-btn') : null;
+        const l = w ? w.querySelector('.swipe-del-lbl') : null;
+        if (b) { b.style.opacity = '0'; b.style.transform = 'scale(0.72)'; }
+        if (l) l.style.opacity = '0';
         activeSwipeEl = null;
       }
     }
@@ -2882,9 +3083,21 @@
     function initSwipeRows(rootEl) {
       if (!rootEl) return;
       rootEl.querySelectorAll('.swipe-content').forEach(el => {
+        const wrap = el.closest('.swipe-wrap');
+        const delBtn = wrap ? wrap.querySelector('.swipe-del-btn') : null;
+        const delLbl = wrap ? wrap.querySelector('.swipe-del-lbl') : null;
         let startX = 0, startY = 0, baseX = 0, currentX = 0;
         let dragging = false, lockedHorizontal = false, moved = false;
         const MAX_OPEN = -82;
+
+        const updateReveal = (x) => {
+          const p = Math.max(0, Math.min(1, -x / Math.abs(MAX_OPEN)));
+          if (delBtn) {
+            delBtn.style.opacity = String(p);
+            delBtn.style.transform = `scale(${(0.72 + 0.28 * p).toFixed(3)})`;
+          }
+          if (delLbl) delLbl.style.opacity = String(p);
+        };
 
         const onStart = (cx, cy) => {
           closeOpenSwipe(el);
@@ -2907,6 +3120,7 @@
             }
             lockedHorizontal = true;
             el.classList.add('dragging');
+            el.classList.remove('pressed');
           }
           if (ev && ev.cancelable) ev.preventDefault();
           moved = true;
@@ -2915,6 +3129,7 @@
           if (next < MAX_OPEN) next = MAX_OPEN + (next - MAX_OPEN) * 0.25;
           currentX = next;
           el.style.transform = `translateX(${next}px)`;
+          updateReveal(next);
         };
         const onEnd = () => {
           if (!dragging && !lockedHorizontal) return;
@@ -2922,10 +3137,13 @@
           el.classList.remove('dragging');
           if (currentX < -38) {
             el.style.transform = `translateX(${MAX_OPEN}px)`;
+            updateReveal(MAX_OPEN);
+            if (el.dataset.open !== '1') hapticTap();
             el.dataset.open = '1';
             activeSwipeEl = el;
           } else {
             el.style.transform = 'translateX(0px)';
+            updateReveal(0);
             el.dataset.open = '0';
             if (activeSwipeEl === el) activeSwipeEl = null;
           }
@@ -2987,7 +3205,8 @@
             return `
               <div class="swipe-wrap">
                 <div class="swipe-actions">
-                  <button type="button" class="swipe-del-btn" onclick="deleteRecurringRule('${r.id}')">停止</button>
+                  <button type="button" class="swipe-del-btn" onclick="hapticTap(); deleteRecurringRule('${r.id}')" aria-label="停止">${TRASH_SVG}</button>
+                  <span class="swipe-del-lbl">Delete</span>
                 </div>
                 <div class="swipe-content">
                   <div class="tx-item" style="border-bottom:none;">
@@ -3068,7 +3287,8 @@
           return `
             <div class="swipe-wrap">
               <div class="swipe-actions">
-                <button type="button" class="swipe-del-btn" onclick="deleteTx('${safeId}')">刪除</button>
+                <button type="button" class="swipe-del-btn" onclick="hapticTap(); deleteTx('${safeId}')" aria-label="刪除">${TRASH_SVG}</button>
+                <span class="swipe-del-lbl">Delete</span>
               </div>
               <div class="swipe-content">
                 <div class="tx-item" style="border-bottom:none;">
@@ -3135,13 +3355,8 @@
 
     // ================= TAB 3: WALLET =================
     function renderWalletEmojiPickers() {
-      const mk = (inputId) => WALLET_EMOJI_LIST.map(em => `
-        <button type="button" class="emoji-opt" onclick="document.getElementById('${inputId}').value='${em}'">${em}</button>
-      `).join('');
-      const addEl = document.getElementById('newWalletEmojiList');
-      const editEl = document.getElementById('editWalletEmojiList');
-      if (addEl) addEl.innerHTML = mk('newWalletEmoji');
-      if (editEl) editEl.innerHTML = mk('editWalletEmoji');
+      renderEmojiRow('newWalletEmojiList', 'newWalletEmoji', WALLET_EMOJI_LIST);
+      renderEmojiRow('editWalletEmojiList', 'editWalletEmoji', WALLET_EMOJI_LIST);
     }
 
     function computeWalletBalances() {
@@ -3245,9 +3460,10 @@
         return `
           <div class="swipe-wrap">
             <div class="swipe-actions">
-              <button type="button" class="swipe-del-btn" onclick="deleteWallet('${safeName}')">刪除</button>
+              <button type="button" class="swipe-del-btn" onclick="hapticTap(); deleteWallet('${safeName}')" aria-label="刪除">${TRASH_SVG}</button>
+              <span class="swipe-del-lbl">Delete</span>
             </div>
-            <div class="swipe-content" onclick="if(this.dataset.justSwiped==='1')return; openEditWallet('${safeName}')">
+            <div class="swipe-content" onclick="if(this.dataset.justSwiped==='1')return; hapticTap(); openEditWallet('${safeName}')">
               <div class="wallet-row" style="border-bottom:none; cursor:pointer;">
                 <div class="wallet-left">
                   <div class="wallet-icon">${ico}</div>
@@ -3280,6 +3496,7 @@
       document.getElementById('editWalletOrigName').value = computed.name;
       document.getElementById('editWalletName').value = computed.name;
       document.getElementById('editWalletEmoji').value = computed.emoji || (computed.type === '信用卡' ? '💳' : '🏦');
+      renderEmojiRow('editWalletEmojiList', 'editWalletEmoji', WALLET_EMOJI_LIST);
       document.getElementById('editWalletType').value = computed.type || '銀行/現金';
       document.getElementById('editWalletCurr').value = computed.currency || 'GBP';
       document.getElementById('editWalletBal').value = Math.round(computed.balance * 100) / 100;
@@ -3553,7 +3770,7 @@
       try {
         const snapshot = {
           app: 'London Ledger',
-          version: 'v11',
+          version: 'v12',
           exportedAt: new Date().toISOString(),
           state
         };

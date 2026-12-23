@@ -1,4 +1,4 @@
-const CACHE_NAME = 'london-ledger-v11';
+const CACHE_NAME = 'london-ledger-v12';
 const ASSETS = [
   './',
   './index.html',
