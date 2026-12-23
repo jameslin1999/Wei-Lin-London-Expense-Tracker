@@ -155,10 +155,10 @@
     }
     .icon-btn.ghost:active { opacity: 0.65; }
 
-    /* Views (independent scrollable pane between fixed topbar and tabbar footer) */
+    /* Views (scrolls smoothly behind the floating translucent bottom nav) */
     .view {
       display: none;
-      padding: 0 18px 14px;
+      padding: 0 18px 104px;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
@@ -166,7 +166,7 @@
       overscroll-behavior-y: contain;
     }
     .view.active { display: flex; flex-direction: column; }
-    #view-add { padding-bottom: 4px; }
+    #view-add { padding-bottom: 98px; }
 
     /* Cards */
     .card {
@@ -282,21 +282,21 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      padding: 12px 0 8px;
+      padding: 6px 0 4px;
     }
     .date-trigger {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 17px;
+      gap: 5px;
+      font-size: 15px;
       font-weight: 500;
       color: var(--text-2);
       cursor: pointer;
-      padding: 2px 0;
+      padding: 1px 0;
     }
     .date-trigger .chev {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--text-3);
     }
     .date-trigger input[type="date"] {
@@ -310,23 +310,23 @@
       background: transparent;
     }
 
-    /* Hairline Ledger Form Rows (generous spacing across Expense / Income / Transfer / Shared) */
+    /* Hairline Ledger Form Rows (10% tighter vertical spacing) */
     .ledger-form {
       display: flex;
       flex-direction: column;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .ledger-row {
       display: flex;
       align-items: center;
-      min-height: 48px;
-      padding: 8px 0;
+      min-height: 43px;
+      padding: 5px 0;
       border-bottom: 1px solid var(--hairline);
       gap: 12px;
     }
     .ledger-row.top-align {
       align-items: flex-start;
-      padding: 10px 0;
+      padding: 8px 0;
     }
     .ledger-label {
       width: 68px;
@@ -728,16 +728,16 @@
     .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 500; }
     .legend-pct { color: var(--text-2); font-weight: 600; }
 
-    /* Category Budget Cards */
+    /* Category Budget Cards (Single-column compact horizontal strip) */
     .cat-budget-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
     .cat-budget-card {
       background: var(--bg);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -746,12 +746,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 13px;
       font-weight: 600;
     }
-    .cb-spent { font-size: 12px; color: var(--text-2); }
+    .cb-spent { font-size: 12px; color: var(--text-2); font-weight: 500; white-space: nowrap; }
     .progress-track {
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.11);
       overflow: hidden;
@@ -767,17 +768,17 @@
     .cb-edit-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      margin-top: 2px;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 1px;
     }
     .cb-edit-row span { font-size: 11px; color: var(--text-3); }
     .cb-input {
-      width: 66px;
+      width: 78px;
       border: 1px solid var(--hairline);
       background: var(--surface);
       border-radius: 8px;
-      padding: 3px 6px;
+      padding: 3px 8px;
       font-size: 12px;
       font-weight: 600;
       text-align: right;
@@ -903,11 +904,13 @@
       cursor: pointer;
     }
 
-    /* Bottom Floating Glass Tab Bar (3-tab capsule + standalone yellow + FAB, +30% larger & raised 1/3) */
+    /* Bottom Floating Glass Tab Bar (truly floating translucent overlay inside fixed .app shell) */
     .tabbar-wrap {
-      flex-shrink: 0;
-      padding: 8px 20px max(26px, calc(var(--safe-bottom) + 18px));
-      background: var(--bg);
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 8px 20px max(24px, calc(var(--safe-bottom) + 16px));
+      background: linear-gradient(to top, rgba(20, 20, 22, 0.55) 0%, rgba(20, 20, 22, 0) 100%);
+      pointer-events: none;
       z-index: 30;
       display: flex;
       align-items: center;
@@ -917,15 +920,16 @@
     .tabbar {
       flex: 1;
       max-width: 280px;
-      background: rgba(31, 31, 35, 0.94);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(34, 34, 38, 0.62);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       padding: 5px;
+      pointer-events: auto;
     }
     .tab-btn {
       border: none;
@@ -935,13 +939,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-3);
+      color: rgba(245, 245, 247, 0.55);
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .tab-btn svg { width: 26px; height: 26px; stroke-width: 2; }
     .tab-btn.active {
-      background: var(--accent);
+      background: rgba(245, 245, 247, 0.92);
       color: var(--accent-text);
     }
     .fab-add {
@@ -949,20 +953,24 @@
       height: 58px;
       border-radius: 50%;
       border: none;
-      background: #FFCC00;
+      background: rgba(255, 204, 0, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: #141416;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(255, 204, 0, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      pointer-events: auto;
+      box-shadow: 0 10px 26px rgba(255, 204, 0, 0.28);
+      transition: transform 0.15s ease, background 0.18s ease;
     }
     .fab-add svg { width: 28px; height: 28px; stroke-width: 2.6; }
     .fab-add:active { transform: scale(0.93); }
     .fab-add.active {
-      box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px #FFCC00, 0 8px 24px rgba(255, 204, 0, 0.35);
+      background: #FFCC00;
+      box-shadow: 0 10px 26px rgba(255, 204, 0, 0.34);
     }
 
     /* Bottom Sheets / Modals */
@@ -1204,10 +1212,10 @@
       </div>
     </main>
 
-    <!-- ================= TAB: HISTORY (交易明細) ================= -->
+    <!-- ================= TAB: HISTORY (Records) ================= -->
     <main class="view" id="view-history">
       <div class="period-header">
-        <h1 class="page-h1">交易明細</h1>
+        <h1 class="page-h1">Records</h1>
         <span id="txCountBadge" style="font-size:13px; color:var(--text-2); font-weight:600;">0 筆</span>
       </div>
       <div class="curr-pills" id="historyCurrPills"></div>
@@ -1287,7 +1295,7 @@
       <!-- Infographic Charts Card -->
       <div class="card">
         <div class="card-title">
-          <span>支出可視化 Infographic</span>
+          <span>支出統計</span>
           <div class="chart-toggle">
             <button class="active" id="chartDonutBtn" onclick="setChartMode('donut')">圓餅圖</button>
             <button id="chartBarBtn" onclick="setChartMode('bar')">長條趨勢</button>
@@ -1388,8 +1396,8 @@
         <input type="text" id="newCatName" placeholder="例如：健身房、旅行、寵物" />
       </div>
       <div class="form-field">
-        <label>選擇或輸入 Emoji</label>
-        <input type="text" id="newCatEmoji" value="✨" />
+        <label>選擇或以 iPhone 表情符號鍵盤輸入 Emoji</label>
+        <input type="text" id="newCatEmoji" value="✨" placeholder="點此開啟表情符號鍵盤" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.select()" oninput="normalizeEmojiInput(this)" style="font-size:20px; text-align:center;" />
         <div class="emoji-picker" id="emojiSuggestions"></div>
       </div>
       <div class="form-field">
@@ -1501,8 +1509,8 @@
         <input type="text" id="newWalletName" placeholder="例如：Monzo、Revolut、台幣現金" />
       </div>
       <div class="form-field">
-        <label>選擇或輸入 Emoji</label>
-        <input type="text" id="newWalletEmoji" value="🏦" />
+        <label>選擇或以 iPhone 表情符號鍵盤輸入 Emoji</label>
+        <input type="text" id="newWalletEmoji" value="🏦" placeholder="點此開啟表情符號鍵盤" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.select()" oninput="normalizeEmojiInput(this)" style="font-size:20px; text-align:center;" />
         <div class="emoji-picker" id="newWalletEmojiList"></div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -1543,8 +1551,8 @@
         <input type="text" id="editWalletName" />
       </div>
       <div class="form-field">
-        <label>選擇或輸入 Emoji</label>
-        <input type="text" id="editWalletEmoji" />
+        <label>選擇或以 iPhone 表情符號鍵盤輸入 Emoji</label>
+        <input type="text" id="editWalletEmoji" placeholder="點此開啟表情符號鍵盤" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.select()" oninput="normalizeEmojiInput(this)" style="font-size:20px; text-align:center;" />
         <div class="emoji-picker" id="editWalletEmojiList"></div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -1611,7 +1619,7 @@
         <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
       </div>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span style="font-size:12px; color:var(--text-3);">介面版本 · v10</span>
+        <span style="font-size:12px; color:var(--text-3);">介面版本 · v11</span>
         <button type="button" onclick="forceAppUpdate()" style="border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-2); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">檢查並更新介面</button>
       </div>
     </div>
@@ -2585,6 +2593,16 @@
       return { list: txs.filter(t => t.date >= monStr && t.date <= today), days: 7 };
     }
 
+    function normalizeEmojiInput(el) {
+      if (!el || !el.value) return;
+      const val = el.value.trim();
+      if (!val) return;
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segs = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(val), s => s.segment);
+        if (segs.length > 1) el.value = segs[segs.length - 1];
+      }
+    }
+
     function renderStatsView() {
       const data = getActiveData();
       const curr = state.statsCurrency || 'GBP';
@@ -2633,8 +2651,20 @@
       }
 
       // Period filtering (strictly selected currency)
+      const isWeek = state.period === 'week';
+      const weeklyExcludedCats = new Set(
+        data.categories
+          .filter(c => c.expenseType === '固定支出' && (Number(c.weeklyBudget) || 0) <= 0)
+          .map(c => c.name)
+      );
+
       const { list, days } = filterPeriodTxs(currTxs);
-      const expTxs = list.filter(t => t.txType === '支出' && t.nature !== '轉帳(不計入)' && t.nature !== '結清轉帳(不計入)');
+      const expTxs = list.filter(t => {
+        if (t.txType !== '支出' || t.nature === '轉帳(不計入)' || t.nature === '結清轉帳(不計入)') return false;
+        // 每週模式不列入房租等每月固定支出，避免週預算失真
+        if (isWeek && weeklyExcludedCats.has(t.category)) return false;
+        return true;
+      });
       const totalSpent = expTxs.reduce((s, t) => s + txAmt(t), 0);
 
       // Monthly Forecast & Savings Calculator
@@ -2658,7 +2688,7 @@
       document.getElementById('kpiDailyAvg').textContent = fmtMoney(totalSpent / days, curr);
 
       // Period Budget Target for Gauge
-      const periodTarget = state.period === 'week'
+      const periodTarget = isWeek
         ? (totalWeeklyBudget || totalMonthlyBudget / 4)
         : (state.period === 'year' ? totalMonthlyBudget * 12 : totalMonthlyBudget);
 
@@ -2671,13 +2701,16 @@
       if (state.chartMode === 'donut') renderDonut(byCat, totalSpent, curr);
       else renderBarChart(expTxs);
 
-      // Category Budget Cards (Editable with numeric-only decimal keyboard!)
-      const isWeek = state.period === 'week';
+      // Category Budget Cards (Single-column strip; Weekly excludes monthly-only fixed items like 房租)
       document.getElementById('catBudgetHeader').textContent = isWeek
-        ? '分類每週預算設定'
+        ? '分類每週預算設定（不含月固定支出）'
         : '分類每月預算設定';
 
-      document.getElementById('catBudgetGrid').innerHTML = data.categories.map((c, idx) => {
+      const visibleCats = data.categories
+        .map((c, idx) => ({ c, idx }))
+        .filter(({ c }) => !(isWeek && weeklyExcludedCats.has(c.name)));
+
+      document.getElementById('catBudgetGrid').innerHTML = visibleCats.map(({ c, idx }) => {
         const spent = byCat[c.name] || 0;
         const limit = isWeek ? (Number(c.weeklyBudget) || 0) : (state.period === 'year' ? (Number(c.monthlyBudget) || 0) * 12 : (Number(c.monthlyBudget) || 0));
         const pct = limit > 0 ? Math.min(100, (spent / limit) * 100) : (spent > 0 ? 100 : 0);
@@ -2687,8 +2720,8 @@
           <div class="cat-budget-card">
             <div class="cb-head">
               <span>${c.emoji} ${c.name}</span>
+              <span class="cb-spent num">已花 ${fmtMoney(spent, curr, currDecimals(curr) === 0 ? 0 : 1)} / ${fmtMoney(limit, curr, 0)}</span>
             </div>
-            <div class="cb-spent num">已花 ${fmtMoney(spent, curr, currDecimals(curr) === 0 ? 0 : 1)} / ${fmtMoney(limit, curr, 0)}</div>
             <div class="progress-track"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>
             <div class="cb-edit-row">
               <span>${isWeek ? '週上限 ' + sym : '月上限 ' + sym}</span>
@@ -2728,18 +2761,18 @@
       const ratio = target > 0 ? Math.min(1, spent / target) : 0;
       const pct = target > 0 ? Math.round((spent / target) * 100) : 0;
       const rem = target - spent;
-      const r = 74, cx = 95, cy = 88;
+      const r = 96, cx = 124, cy = 114;
       const len = Math.PI * r;
       const offset = len * (1 - ratio);
       const strokeColor = spent > target ? '#FF453A' : (ratio > 0.8 ? '#FF9F0A' : '#F5F5F7');
       document.getElementById('gaugeWrap').innerHTML = `
-        <svg width="190" height="106" viewBox="0 0 190 106">
-          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" stroke-linecap="round"/>
-          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="14" stroke-linecap="round"
+        <svg width="248" height="138" viewBox="0 0 248 138">
+          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="18" stroke-linecap="round"/>
+          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="18" stroke-linecap="round"
             stroke-dasharray="${len}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset .4s ease"/>
-          <text x="${cx}" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">已使用 ${pct}%</text>
-          <text x="${cx}" y="80" text-anchor="middle" font-size="22" font-weight="700" fill="#F5F5F7" class="num" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? fmtMoney(rem, curr, 0) : '-' + fmtMoney(Math.abs(rem), curr, 0)}</text>
-          <text x="${cx}" y="98" text-anchor="middle" font-size="11" fill="#8E8E93" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? '本期剩餘預算' : '本期已超支'}</text>
+          <text x="${cx}" y="70" text-anchor="middle" font-size="13" font-weight="600" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">已使用 ${pct}%</text>
+          <text x="${cx}" y="104" text-anchor="middle" font-size="30" font-weight="700" fill="#F5F5F7" class="num" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? fmtMoney(rem, curr, 0) : '-' + fmtMoney(Math.abs(rem), curr, 0)}</text>
+          <text x="${cx}" y="128" text-anchor="middle" font-size="13" fill="#8E8E93" font-family="PingFang TC, -apple-system, sans-serif">${rem >= 0 ? '本期剩餘預算' : '本期已超支'}</text>
         </svg>
       `;
     }
@@ -2776,7 +2809,7 @@
 
       document.getElementById('chartContainer').innerHTML = `
         <div class="donut-layout">
-          <svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0;">
+          <svg width="102" height="102" viewBox="0 0 120 120" style="flex-shrink:0;">
             ${slices}
             <text x="60" y="57" text-anchor="middle" font-size="10" fill="#A1A1A6" font-family="PingFang TC, -apple-system, sans-serif">TOTAL</text>
             <text x="60" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#F5F5F7" font-family="PingFang TC, -apple-system, sans-serif">${fmtMoney(total, curr, 0)}</text>
@@ -3436,6 +3469,22 @@
           saveState();
           if (manual) showToast(`已成功同步 ${ops.length} 筆操作`);
           return true;
+        } else if (json.error && String(json.error).includes('未知操作')) {
+          // 舊版 Apps Script 尚未部署 update_wallet / delete_wallet 時自動略過該類型，避免卡死同步佇列
+          const unsupported = new Set(['update_wallet', 'delete_wallet']);
+          const hadUnsupported = state.queue.some(op => unsupported.has(op.action));
+          if (hadUnsupported) {
+            state.queue = state.queue.filter(op => !unsupported.has(op.action));
+            saveState();
+            isSyncing = false;
+            if (state.queue.length > 0) {
+              return await flushQueue(manual);
+            }
+            if (manual) showToast('已保留本機錢包變更並恢復同步（更新 Apps Script 後可雲端同步錢包編輯）');
+            return true;
+          }
+          if (manual) showToast('同步失敗：' + json.error);
+          return false;
         } else {
           if (manual) showToast('同步失敗：' + (json.error || 'Token 錯誤'));
           return false;
@@ -3504,7 +3553,7 @@
       try {
         const snapshot = {
           app: 'London Ledger',
-          version: 'v10',
+          version: 'v11',
           exportedAt: new Date().toISOString(),
           state
         };
